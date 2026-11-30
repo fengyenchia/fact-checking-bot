@@ -7,8 +7,9 @@ import {
   IconShieldCheck,
   IconX,
 } from "@tabler/icons-react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -32,6 +33,7 @@ import {
   type WidgetTurn,
 } from "./types";
 import { UrlCheckResult } from "./url-check-result";
+import { WidgetPageTransition } from "./widget-page-transition";
 
 import Image from "next/image";
 
@@ -141,7 +143,7 @@ export function ChatbotWidget({
     }
   }, [sessionId, turns]);
 
-  useLayoutEffect(() => {
+  const syncTranscriptPosition = useCallback(() => {
     const panel = transcript.current;
     if (!open || !panel) return;
     if (showingDetailResult) {
@@ -162,7 +164,15 @@ export function ChatbotWidget({
       }
     }
     panel.scrollTop = panel.scrollHeight;
-  }, [open, activeKind, dialogueSelecting, turns, pendingKind, invalidUrl, showingDetailResult]);
+  }, [open, activeKind, pendingKind, showingDetailResult]);
+
+  useLayoutEffect(syncTranscriptPosition, [syncTranscriptPosition, dialogueSelecting, turns, invalidUrl]);
+
+  const handlePageReady = useCallback(() => {
+    if (!open || dialogueSelecting) return;
+    syncTranscriptPosition();
+    headingRef.current?.focus({ preventScroll: true });
+  }, [open, dialogueSelecting, syncTranscriptPosition]);
 
   useLayoutEffect(() => {
     const panel = transcript.current;
@@ -171,10 +181,6 @@ export function ChatbotWidget({
       panel.scrollTop = panel.scrollHeight;
     }
   }, [open, activeKind, text]);
-
-  useEffect(() => {
-    if (open && !dialogueSelecting) headingRef.current?.focus({ preventScroll: true });
-  }, [open, activeKind, dialogueSelecting, showingDetailResult, showInstructions]);
 
   useEffect(() => {
     if (dialogueSelecting) selectionHeading.current?.focus({ preventScroll: true });
@@ -229,6 +235,9 @@ export function ChatbotWidget({
   const showCheckSpinner = accountLoading || (pending && activeKind === "url");
   const accountLoadingButtonStyle = accountLoading ? "disabled:opacity-100" : "";
   const showingChatHistory = activeKind === "chat" && activeTurns.length > 0;
+  const pageKey = activeKind
+    ? `${activeKind}:${detailResult ? detailResult.submissionId : showingChatHistory ? "history" : "input"}`
+    : showInstructions ? "guide" : "menu";
   const showChatIntro = activeKind === "chat";
   const coverSpacing = activeKind === null
     ? "max-h-[30cqh] w-auto shrink-0 object-contain pt-4 [@media(max-height:32rem)]:max-h-[18cqh] [@media(max-height:32rem)]:pt-0"
@@ -410,7 +419,7 @@ export function ChatbotWidget({
           查證
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/25" />
+          <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/25 transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none" />
           <Dialog.Popup
             ref={popup}
             initialFocus={headingRef}
@@ -421,21 +430,16 @@ export function ChatbotWidget({
                 "--widget-viewport-bottom": "0px",
               } as CSSProperties
             }
-            className="widget-font fixed inset-x-0 bottom-[var(--widget-viewport-bottom)] z-50 flex h-[min(42rem,86dvh,var(--widget-viewport-height))] flex-col [container-type:size] outline-none sm:inset-x-auto sm:right-4 sm:bottom-[max(var(--widget-viewport-bottom),calc(11rem+env(safe-area-inset-bottom)))] sm:h-[min(39rem,calc(100dvh-12rem),var(--widget-viewport-height))] sm:w-105 [@media(max-height:32rem)]:bottom-[var(--widget-viewport-bottom)] [@media(max-height:32rem)]:h-[min(100dvh,var(--widget-viewport-height))]"
+            className="widget-font fixed inset-x-0 bottom-[var(--widget-viewport-bottom)] z-50 flex h-[min(42rem,86dvh,var(--widget-viewport-height))] flex-col [container-type:size] outline-none transition-opacity duration-150 data-[ending-style]:opacity-0 data-[ending-style]:pointer-events-none motion-reduce:transition-none sm:inset-x-auto sm:right-4 sm:bottom-[max(var(--widget-viewport-bottom),calc(11rem+env(safe-area-inset-bottom)))] sm:h-[min(39rem,calc(100dvh-12rem),var(--widget-viewport-height))] sm:w-105 [@media(max-height:32rem)]:bottom-[var(--widget-viewport-bottom)] [@media(max-height:32rem)]:h-[min(100dvh,var(--widget-viewport-height))]"
           >
             <motion.div
               className="flex h-full min-h-0 flex-col overflow-hidden rounded-widget border border-border bg-background text-foreground shadow-xl"
               initial={reducedMotion ? false : { y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.27, ease: "easeOut" }}
+              transition={{ duration: reducedMotion ? 0 : 0.28, ease: "easeOut" }}
             >
-              <motion.div
-                key={activeKind ?? (showInstructions ? "guide" : "menu")}
-                className="flex min-h-0 flex-1 flex-col"
-                initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reducedMotion ? 0 : 0.25, ease: "easeOut" }}
-              >
+              <AnimatePresence mode="wait" initial={false}>
+              <WidgetPageTransition key={pageKey} onReady={handlePageReady} result={showingDetailResult}>
                 <header
                   className={showingDetailResult ? "sr-only" : "shrink-0 px-3 pt-12 text-center sm:px-5 sm:pt-7 [@media(max-height:32rem)]:pt-3"}
                 >
@@ -448,20 +452,17 @@ export function ChatbotWidget({
                   </Dialog.Title>
                 </header>
                 {detailResult ? (
-                  <motion.div
+                  <div
                     key={detailResult.submissionId}
                     ref={transcript}
                     className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-                    initial={reducedMotion ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: reducedMotion ? 0 : 0.2 }}
                   >
                     {activeKind === "account" && <AccountCheckResult turn={detailResult} onCheck={openRelatedCheck} />}
                     {activeKind === "dialogue" && <DialogueCheckResult turn={detailResult} onCheck={openRelatedCheck} />}
                     {activeKind === "url" && (
                       <UrlCheckResult turn={detailResult} onCheck={openRelatedCheck} />
                     )}
-                  </motion.div>
+                  </div>
                 ) : activeKind === "dialogue" ? (
                   <div className={`${checkBody} ${checkIntroSpacing} items-center px-5`}>
                     {coverImage}
@@ -596,7 +597,8 @@ export function ChatbotWidget({
                     )}
                   </div>
                 )}
-              </motion.div>
+              </WidgetPageTransition>
+              </AnimatePresence>
               <footer className="flex shrink-0 justify-end px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 {activeKind ? (
                   <button

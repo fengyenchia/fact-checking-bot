@@ -1,4 +1,4 @@
-# <img src="public/thread-mark.svg" alt="" width="26" /> Threads 情境式查證 Demo
+# <img src="app/apple-icon.png" alt="" width="80" /> Threads 情境式查證 Demo
 
 - **情境**：演唱會門票交易，搭配模擬 Threads 首頁、聊天列表與聊天室。
 - **功能**：連結查證、對話評估、帳號查證、快速對話。
@@ -217,6 +217,7 @@
 | 字型與錯誤字 | [globals.css](app/globals.css) | 標題／風險為 Noto Sans TC Bold，其餘 Widget 文字用 Huninn；以完整字集 WOFF2 載入；錯誤字為 16/24 px 橘色。 |
 | 選單、說明、輸入 | [check-inputs.tsx](components/chatbot/check-inputs.tsx) | 入口、文案、欄位與輸入高度。 |
 | 面板與動畫 | [chatbot-widget.tsx](components/chatbot/chatbot-widget.tsx) | 查證入口、圖片預載、切頁、載入與底部操作。 |
+| 共用切頁動畫 | [widget-page-transition.tsx](components/chatbot/widget-page-transition.tsx) | 先退場再進場；退場頁暫停操作，新頁掛載後恢復標題焦點與閱讀位置，配合減少動態效果設定。 |
 | 結果畫面 | [連結](components/chatbot/url-check-result.tsx) · [帳號](components/chatbot/account-check-result.tsx) · [對話](components/chatbot/dialogue-check-result.tsx) | 結論、黃色重點、說明與通報；未知連結或帳號結果提供其他查證入口。 |
 | 快速對話按鈕配對 | [quick-chat-actions.ts](lib/quick-chat-actions.ts) | 配對連結與對話工具；帳號工具須通過使用者情境與段落用途檢查，不能只信 AI action。移到相符段落並去重，不影響風險判斷或 RAG。 |
 | 快速對話畫面 | [quick-chat.tsx](components/chatbot/quick-chat.tsx) · [quick-chat-reply.tsx](components/chatbot/quick-chat-reply.tsx) | 紀錄、載入、頭貼與底部案例；回覆元件排列「短段落＋對應按鈕」。首輪完成後回到頂端，後續回覆完成後對齊該輪使用者訊息開頭；捲動由 ChatbotWidget 控制。 |
@@ -242,7 +243,7 @@
 | 對話載入 | 對話插圖＋`motion-safe:animate-bounce` 跳動文字。 |
 | 其他載入 | 連結／帳號用讀取圈；快速對話用模糊背景＋讀取圈。 |
 | 圖片 | 聊天室預載插圖、讀取圈及客服頭貼；PNG 使用靜態原圖。 |
-| Motion | 面板 0.17 秒／上移 10 px；切頁 0.15 秒／上移 6 px；結果及回覆淡入 0.2 秒。 |
+| Motion | 面板開啟 0.28 秒／上移 10 px，關閉淡出 0.15 秒；切頁先淡出 0.12 秒，再淡入上移 0.28 秒，結果頁淡入 0.25 秒；客服回覆淡入 0.2 秒。 |
 | 減少動態效果 | 配合系統設定，停止跳動並省略淡入上移。 |
 | 伺服器入口 | [POST /api/widget](app/api/widget/route.ts) 驗證提交、執行查證並保存結果。 |
 | 重複提交 | 以場次 ID＋提交 ID 辨識重送，避免重複處理。 |
