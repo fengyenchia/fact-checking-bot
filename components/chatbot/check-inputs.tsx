@@ -1,9 +1,15 @@
-import { IconHome, IconInfoCircle } from "@tabler/icons-react";
+import { IconHome, IconInfoCircle, IconLink, IconMessage, IconMessages, IconUserCircle } from "@tabler/icons-react";
 import { QuickChatLoading } from "./quick-chat";
 
 import { checkLabels, type CheckKind, type WidgetInput } from "./types";
 
 const checkOrder = ["url", "dialogue", "account", "chat"] as const;
+const checkIcons = {
+  url: IconLink,
+  dialogue: IconMessages,
+  account: IconUserCircle,
+  chat: IconMessage,
+};
 const actionFocus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const fieldStyle =
@@ -31,16 +37,20 @@ export function CheckMenu({
         className={`min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none rounded-widget ${actionFocus}`}
       >
         <div className="w-full grid grid-cols-2 gap-2.5">
-          {checkOrder.map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              className={`btn btn-yellow min-h-11 ${actionFocus}`}
-              onClick={() => onSelect(kind)}
-            >
-              {checkLabels[kind]}
-            </button>
-          ))}
+          {checkOrder.map((kind) => {
+            const Icon = checkIcons[kind];
+            return (
+              <button
+                key={kind}
+                type="button"
+                className={`btn btn-yellow min-h-11 gap-1.5 px-2 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`}
+                onClick={() => onSelect(kind)}
+              >
+                <Icon aria-hidden className="size-[18px] shrink-0" />
+                {checkLabels[kind]}
+              </button>
+            );
+          })}
         </div>
         <button type="button" className={`${menuLink} mt-5 mb-1 min-h-11`} onClick={onHelp}>
           <IconInfoCircle aria-hidden size={15} />

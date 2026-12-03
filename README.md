@@ -217,7 +217,7 @@
 | TWNIC 通報資料 | [JSON 快照](data/通報TWNIC詐騙網址彙整表_20261008.json) · [比對程式](lib/server/reported-urls.ts) | 2026-10-08 本機資料；替換後重新部署。 |
 | 字級與圓角 | [globals.css](app/globals.css) | 圓角 20 px；標題 36 px、按鈕 20/28 px、內文與其他文字 16/24 px、風險 64 px。 |
 | 字型與錯誤字 | [globals.css](app/globals.css) | 標題／風險為 Noto Sans TC Bold，其餘 Widget 文字用 Huninn；以完整字集 WOFF2 載入；錯誤字為 16/24 px 橘色。 |
-| 選單、說明、輸入 | [check-inputs.tsx](components/chatbot/check-inputs.tsx) | 入口、文案、欄位與輸入高度。 |
+| 選單、說明、輸入 | [check-inputs.tsx](components/chatbot/check-inputs.tsx) | 四個入口的 Tabler 圖示、文案、欄位與輸入高度。 |
 | 網站圖示與分享圖片 | [favicon.ico](app/favicon.ico) · [apple-icon.png](app/apple-icon.png) · [opengraph-image.tsx](app/opengraph-image.tsx) | 網頁分頁與 iPhone 主畫面圖示。分享預覽使用白底置中的 `home.png`，尺寸 1200 × 630。 |
 | 面板與動畫 | [chatbot-widget.tsx](components/chatbot/chatbot-widget.tsx) | 查證入口、圖片預載、切頁、載入與底部操作。 |
 | 共用切頁動畫 | [widget-page-transition.tsx](components/chatbot/widget-page-transition.tsx) | 先退場再進場；退場頁暫停操作，新頁掛載後恢復標題焦點與閱讀位置，配合減少動態效果設定。 |
