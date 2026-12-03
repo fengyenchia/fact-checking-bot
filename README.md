@@ -1,8 +1,9 @@
-# <img src="app/apple-icon.png" alt="" width="80" /> Threads 情境式查證 Demo
+# <img src="app/apple-icon.png" alt="" width="80" /> 這是詐騙嗎？｜Threads 情境式查證 Demo
 
-- **情境**：演唱會門票交易，搭配模擬 Threads 首頁、聊天列表與聊天室。
+- **體驗**：[開啟 Demo](https://is-this-a-scam-demo.vercel.app/)，直接進入門票交易聊天室。
+- **情境**：模擬 Threads 的門票貼文、聊天列表與聊天室。
 - **功能**：連結查證、對話評估、帳號查證、快速對話。
-- **設計**：手機優先；Widget UI 持續設計，定稿後同步畫面與插圖。[Figma 設計稿](https://www.figma.com/design/rSoJO3KgefdfqOF7AKrtj7/%E5%B0%8F%E5%91%A8%E5%90%8C%E5%AD%B8%E3%84%89%E6%98%A5%E7%A7%8B%E5%A4%A7%E5%A4%A2?node-id=0-1&t=O2TUSN6b7i3xs69W-1)
+- **設計**：手機優先。[Figma 設計稿](https://www.figma.com/design/rSoJO3KgefdfqOF7AKrtj7/%E5%B0%8F%E5%91%A8%E5%90%8C%E5%AD%B8%E3%84%89%E6%98%A5%E7%A7%8B%E5%A4%A7%E5%A4%A2?node-id=0-1&t=O2TUSN6b7i3xs69W-1)
 - **技術**：Next.js、TypeScript、Tailwind CSS、Tabler、Motion、shadcn、Neon／pgvector、OpenAI。[套件清單](package.json)
 
 ## 頁面入口
@@ -30,7 +31,7 @@
 | --- | --- | --- |
 | 1. 檢查網址格式 | 檢查能否辨識有效網域；不接受含空白、帳號密碼或只有 IP 位址等輸入，例如 `123`。 | 在輸入頁顯示「連結無效，請重新輸入！」。 |
 | 2. 比對通報紀錄 | 將主網域與 [TWNIC 詐騙網址通報清單](data/通報TWNIC詐騙網址彙整表_20261008.json)比對，確認是否曾被通報。 | 曾被通報。 |
-| 3. 比對常見官網 | 確認網址是否符合事先核對的電商、物流或售票服務[官網資料](lib/server/official-hosts.ts)，並使用 `https://`。 | 暫無疑慮；說明是哪個服務，例如「7-ELEVEN 賣貨便」。 |
+| 3. 比對常見官網 | 確認完整網域名稱符合電商、物流或售票服務的[官網資料](lib/server/official-hosts.ts)，並使用預設的 `https://` 連線。 | 暫無疑慮，並說明是哪個服務，例如「7-ELEVEN 賣貨便」。 |
 | 4. 檢查是否仿冒品牌 | 網址出現已收錄的品牌名稱，但主網域與該品牌官網不同。 | 存在疑慮；指出網址疑似仿冒哪個品牌。 |
 | 5. 其他網址 | 以上皆不符合時，由 AI 根據網址中的文字補充可能疑點與簡短建議；不會開啟網頁或搜尋網站。 | 無法確定；AI 不會改變這個結論。 |
 
@@ -104,7 +105,7 @@
 | 查證失敗 | 資料庫查詢失敗。 | 提示帳號查證暫時無法完成，保留輸入。 |
 | 請求／儲存失敗 | 連線或紀錄寫入失敗。 | 顯示錯誤，保留輸入供重試。 |
 
-- **資料維護**：後台可新增、編輯帳號 ID、案件狀態、查詢人數與資料連結。
+- **資料維護**：後台可新增帳號、編輯 ID 與其他欄位，或確認刪除帳號。ID 重複時會提示並保留原資料。
 - **查詢人數**：使用後台 `lookup_count`，每次查證不會自動累加；未填或未收錄時顯示 0。
 - **固定文案**：[account-check-copy.ts](lib/account-check-copy.ts)；人數之外不由 AI 生成或依案件狀態改寫。
 - **版型**：與連結結果共用 [check-result-layout.tsx](components/chatbot/check-result-layout.tsx) 的標題、通報與其他查證入口；人數以一般字級顯示在黃色橫列右側。
@@ -178,14 +179,14 @@
 | 排序加分 | 商品命中加 `0.15`；手法標籤出現在查詢文字加 `0.12`。 |
 | 商品提示 | 文字提到門票、演唱會、購票、售票時加「門票」提示；其餘依語意檢索。 |
 | 兩功能即時選卡 | **RAG 初選 → AI 篩選 → ID 驗證 → 顯示最多三張案例卡**；僅顯示 AI 選中的案例，依 AI 順序排列。 |
-| 貼文選卡 | 後台用第一篇貼文的主題與正文搜尋，保存順序後供 `/feed` 使用。 |
-| 案例卡內容 | 使用資料庫標題與短摘要；首頁、對話評估及快速對話共用樣式。 |
+| 貼文選卡 | 後台用第一篇貼文的主題與正文搜尋，保存順序供 `/feed` 使用。貼文選卡與聊天室版本各自保存，先前選好的案例也可以讀回。 |
+| 案例卡內容 | 貼文展示頁、對話評估與快速對話共用樣式，使用資料庫標題與短摘要。 |
 | 案例卡連結 | 連至 165 打詐儀錶板；無相關案例時省略整區。 |
 
 - **檢索程式**：[retrieval.ts](lib/server/retrieval.ts)。
 - **共用選卡程式**：[case-selection.ts](lib/server/case-selection.ts)；選卡失敗不回退成直接顯示 RAG 候選。
 - **案例生成與儲存**：[openai.ts](lib/server/openai.ts)、[data.ts](lib/admin/data.ts)。
-- **案例卡**：[case-card.tsx](components/case-card.tsx)；首頁標題靠左，Widget 卡片置底。
+- **案例卡**：貼文頁的案例區標題靠左，Widget 卡片置底。[case-card.tsx](components/case-card.tsx)
 - **判讀限制**：無案例不代表安全；模型品質與案例庫涵蓋範圍須透過實測複核。
 
 ### 環境需求
@@ -205,9 +206,10 @@
 
 | 想改什麼 | 位置 | 主要設定 |
 | --- | --- | --- |
-| 門票貼文 | [posts.ts](data/posts.ts) | `featuredPost.topic`、`text`、時間及互動數；改主題或正文後重選首頁案例。 |
+| 門票貼文 | [posts.ts](data/posts.ts) | `featuredPost.topic`、`text`、時間及互動數。改主題或正文後可在後台重選貼文案例。 |
 | 其他日常貼文 | [posts.ts](data/posts.ts) | 帳號、正文、時間與互動數。 |
 | 帳號與固定對話 | [ticket.ts](data/scenarios/ticket.ts) | 賣家名稱、ID、開場三句、四個提問、示例網址及各選項的賣家回覆。 |
+| 聊天室操作 | [conversation.tsx](components/threads/conversation.tsx) · [conversation-message.tsx](components/threads/conversation-message.tsx) | 提問選單、回覆間隔、Reset、網址複製與選取訊息。 |
 | 預覽案例 | [preview-cases.ts](data/preview-cases.ts) | 本機卡片標題、短摘要與來源。 |
 | 官方案例與貼文案例卡 | `/admin/cases` | 編輯案例、查看案例總筆數、「更新貼文案例卡」可重選 `/feed` 的案例。直接修改 Neon 後重新整理網頁。 |
 | 可疑帳號 | `/admin/accounts` | 可修改 Threads 帳號 ID、案件狀態、查詢人數與資料連結，或確認刪除該帳號。 |
@@ -216,6 +218,7 @@
 | 字級與圓角 | [globals.css](app/globals.css) | 圓角 20 px；標題 36 px、按鈕 20/28 px、內文與其他文字 16/24 px、風險 64 px。 |
 | 字型與錯誤字 | [globals.css](app/globals.css) | 標題／風險為 Noto Sans TC Bold，其餘 Widget 文字用 Huninn；以完整字集 WOFF2 載入；錯誤字為 16/24 px 橘色。 |
 | 選單、說明、輸入 | [check-inputs.tsx](components/chatbot/check-inputs.tsx) | 入口、文案、欄位與輸入高度。 |
+| 網站圖示與分享圖片 | [favicon.ico](app/favicon.ico) · [apple-icon.png](app/apple-icon.png) · [opengraph-image.tsx](app/opengraph-image.tsx) | 網頁分頁與 iPhone 主畫面圖示。分享預覽使用白底置中的 `home.png`，尺寸 1200 × 630。 |
 | 面板與動畫 | [chatbot-widget.tsx](components/chatbot/chatbot-widget.tsx) | 查證入口、圖片預載、切頁、載入與底部操作。 |
 | 共用切頁動畫 | [widget-page-transition.tsx](components/chatbot/widget-page-transition.tsx) | 先退場再進場；退場頁暫停操作，新頁掛載後恢復標題焦點與閱讀位置，配合減少動態效果設定。 |
 | 結果畫面 | [連結](components/chatbot/url-check-result.tsx) · [帳號](components/chatbot/account-check-result.tsx) · [對話](components/chatbot/dialogue-check-result.tsx) | 結論、黃色重點、說明與通報；未知連結或帳號結果提供其他查證入口。 |
@@ -230,9 +233,10 @@
 | 項目 | 目前行為 |
 | --- | --- |
 | 網站首頁 | 直接顯示門票聊天室與查證入口；原貼文展示頁保留於 `/feed`，僅第一篇門票文顯示最多三張案例卡。 |
-| 聊天室 | 先顯示三句固定對話。點「查證」直接開啟工具，對話保留原進度。點底部「訊息」可選一個提問，賣家先傳可複製的網址，再傳對應回覆。 |
+| 聊天室 | 先顯示三句固定對話。點「查證」直接開工具。點底部「訊息」可從四個選項選一題，賣家先傳網址，1 秒後回覆。點「複製網址」後可貼入連結查證。 |
+| 提問選單 | 選項從訊息框上方由下往上依序浮出，採用圓角氣泡與淺灰分隔線。 |
 | 場次與進度 | 同日重整或回聊天室可續看，隔天進入時建立新場次。右上角三點選單的「Reset」可回到開場並再選一次，保留同一場次的查證紀錄。 |
-| 舊場次 | 後台紀錄永久保留；舊版瀏覽器紀錄沒有日期，更新後首次進入建立新場次。既有跨日合併紀錄不會自動拆分。 |
+| 舊場次 | 後台查證紀錄沒有自動到期。舊版瀏覽器紀錄沒有日期時，初次進入會建立新場次。 |
 | Widget 動線 | 選單 → 選功能 → 輸入／勾選 → 結果；返回保留草稿。 |
 | 送出範圍 | 每次只送目前功能；成功清除輸入，失敗保留。 |
 | 捲動 | Widget 首頁固定標題、插圖與介紹，僅四個按鈕及「如何使用」可捲動；說明頁不顯示插圖，固定標題、框線與「回首頁」，僅框內文字可捲動；查證結果區可捲動。 |
@@ -269,13 +273,13 @@
 
 | 項目 | 狀態／指令 |
 | --- | --- |
-| 自動化測試 | 113 項測試：對話評估 22 項、快速對話／選卡 36 項、網址與 TWNIC 37 項、帳號查證 12 項、場次日期 6 項；執行 `pnpm test`。 |
+| 自動化測試 | 115 項，涵蓋四個查證功能、案例選取與場次日期。執行 `pnpm test`。 |
 | 測試用途 | 修改程式後，檢查查證結果、案例選取、工具按鈕與場次進度是否仍正常；只在執行 `pnpm test` 時運行。 |
 | 測試資料範圍 | 模擬 AI 與資料庫，不使用 API 額度，也不讀寫真實測試紀錄。 |
-| 靜態與建置檢查 | 型別、Lint、Webpack 正式建置通過（`pnpm exec next build --webpack`）；本機 Turbopack 目前無法啟動 CSS 編譯程序。 |
+| 靜態與建置指令 | 執行 `pnpm lint`、`pnpm exec next typegen` 後執行 `pnpm exec tsc --noEmit`。正式建置使用 `pnpm build`。 |
 | 真實 AI＋Neon 判讀 | 待實測複核，含一般問候、假買家索驗證碼、超低價商品與防詐提醒。 |
 | 正式環境連結查證 | 待核對四種結果、TWNIC 主網域優先比對及 AI 說明失敗時仍顯示結果。 |
-| 手機與設計 | 待依 Figma 定稿及實機試跑複核。 |
+| 手機與設計 | 待以手機實機確認輸入、選項動畫與查證流程。 |
 
 ### 資料夾索引
 
