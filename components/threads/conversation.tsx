@@ -255,7 +255,7 @@ export function Conversation() {
       {session && (
         <ChatbotWidget
           key={session.id}
-          sessionId={session.id}
+          sessionKey={session.id}
           scriptVersion={scenarioVersion}
           messages={sellerMessages}
           dialogueSelecting={dialogueSelecting}

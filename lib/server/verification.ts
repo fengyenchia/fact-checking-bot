@@ -28,9 +28,10 @@ export type { WidgetResponse } from "@/components/chatbot/types"
 export function validateSubmission(raw: unknown) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("查證資料格式不符")
   const data = raw as Record<string, unknown>
-  const submissionId = data.submissionId
-  const sessionId = data.sessionId
-  if (!validId(submissionId) || !validId(sessionId)) throw new Error("測試場次或提交編號不符")
+  const usesLegacyKeys = data.sessionKey === undefined && data.submissionKey === undefined
+  const sessionKey = usesLegacyKeys ? data.sessionId : data.sessionKey
+  const submissionKey = usesLegacyKeys ? data.submissionId : data.submissionKey
+  if (!validRequestKey(submissionKey) || !validRequestKey(sessionKey)) throw new Error("測試場次或提交編號不符")
   if (data.scriptVersion !== scenarioVersion) throw new Error("劇本已更新，請重整頁面後再查證")
 
   const text = optionalText(data.text, 1_000)
@@ -54,13 +55,13 @@ export function validateSubmission(raw: unknown) {
   const messageIds = selectedMessages.map(({ id }) => id)
   if (!text && !url && !accountId && !messageIds.length) throw new Error("請至少填寫一項查證內容")
 
-  return { submissionId, sessionId, scriptVersion: scenarioVersion, text, url, accountId, messageIds, selectedMessages }
+  return { submissionKey, sessionKey, usesLegacyKeys, scriptVersion: scenarioVersion, text, url, accountId, messageIds, selectedMessages }
 }
 
 type Submission = ReturnType<typeof validateSubmission>
 export type PriorChatTurn = { question: string; answer: string | null }
 
-function validId(value: unknown): value is string {
+function validRequestKey(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9_-]{12,80}$/.test(value)
 }
 

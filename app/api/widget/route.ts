@@ -1,6 +1,8 @@
+import { NeonDbError } from "@neondatabase/serverless"
 import { NextResponse } from "next/server"
 import { getDatabase } from "@/lib/server/database"
 import { processSubmission, validateSubmission, type PriorChatTurn, type WidgetResponse } from "@/lib/server/verification"
+import { getWidgetRecordIds } from "@/lib/server/widget-record-ids"
 
 const maxBodySize = 16_000
 const responseHeaders = { "Cache-Control": "no-store" }
@@ -40,8 +42,8 @@ type LocalSubmission = {
 const localSubmissions = new Map<string, LocalSubmission>()
 
 async function processLocalSubmission(input: Submission) {
-  const key = `${input.sessionId}/${input.submissionId}`
-  const request = JSON.stringify(input)
+  const key = `${input.sessionKey}/${input.submissionKey}`
+  const request = JSON.stringify({ ...input, usesLegacyKeys: undefined })
   const now = Date.now()
   for (const [id, record] of localSubmissions) {
     if (record.expiresAt <= now) localSubmissions.delete(id)
@@ -80,8 +82,17 @@ export async function POST(request: Request) {
     const sql = getDatabase()
     if (!sql) return await processLocalSubmission(input)
 
-    const body = JSON.stringify(input)
-    const { sessionId, submissionId, scriptVersion } = input
+    const { sessionKey, submissionKey, usesLegacyKeys, ...fields } = input
+    // Requests already saved by an older client can still retry their original record.
+    const [legacy] = usesLegacyKeys ? await sql`
+      SELECT 1 FROM widget_submissions WHERE session_id = ${sessionKey} AND submission_id = ${submissionKey}
+    ` : []
+    const recordIds = legacy
+      ? { sessionId: sessionKey, submissionId: submissionKey }
+      : await getWidgetRecordIds(sql, sessionKey, submissionKey)
+    const { sessionId, submissionId } = recordIds
+    const { scriptVersion } = fields
+    const body = JSON.stringify({ ...recordIds, ...fields })
     const [claim] = await sql`
       INSERT INTO widget_submissions (session_id, submission_id, script_version, request)
       VALUES (${sessionId}, ${submissionId}, ${scriptVersion}, ${body}::jsonb)
@@ -98,7 +109,7 @@ export async function POST(request: Request) {
         WHERE session_id = ${sessionId} AND submission_id = ${submissionId}
       `
       if (!existing?.same_request) return json({ error: "提交內容與原紀錄不符。" }, 409)
-      if (existing.response) return json(existing.response)
+      if (existing.response) return json({ ...existing.response as WidgetResponse, recordIds })
       return json({ error: "查證仍在處理中，請稍後重試。" }, 409)
     }
 
@@ -128,8 +139,11 @@ export async function POST(request: Request) {
       RETURNING response
     `
     if (!saved) return json({ error: "查證紀錄正在更新，請重試。" }, 409)
-    return json(output)
-  } catch {
+    return json({ ...output, recordIds })
+  } catch (error) {
+    if (error instanceof NeonDbError && error.code === "2200H") {
+      return json({ error: "五位數查證編號已用完，請聯絡管理員。" }, 503)
+    }
     return json({ error: "查證暫時無法完成，請稍後重試。" }, 503)
   }
 }

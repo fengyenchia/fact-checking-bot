@@ -14,8 +14,8 @@
 | `/feed` | 底部 Home 圖示連到此貼文頁；三篇固定串文，第一篇門票文的頭貼可進聊天室。 |
 | `/messages` | 聊天列表；賣家列項及「新訊息」可進聊天室。 |
 | `/admin/login` | 管理員登入。 |
-| `/admin` | 依場次分組的查證紀錄、輸入與回覆。 |
-| `/admin/cases` | 官方案例新增與編輯、更新貼文案例卡。 |
+| `/admin` | 依場次分組的查證紀錄、輸入與回覆。新增紀錄的場次 ID 與提交 ID 都是完整五位數。 |
+| `/admin/cases` | 新增、編輯與刪除官方案例，也可更新貼文案例卡。 |
 | `/admin/accounts` | 新增、編輯與刪除可疑 Threads 帳號。 |
 
 ## 四個功能的判斷流程與結果
@@ -211,7 +211,7 @@
 | 帳號與固定對話 | [ticket.ts](data/scenarios/ticket.ts) | 賣家名稱、ID、開場三句、四個提問、示例網址及後續的三個回應選項與賣家催款訊息。 |
 | 聊天室操作 | [conversation.tsx](components/threads/conversation.tsx) · [conversation-message.tsx](components/threads/conversation-message.tsx) | 提問與後續回應選單、回覆間隔、Reset、網址複製與選取訊息。 |
 | 預覽案例 | [preview-cases.ts](data/preview-cases.ts) | 本機卡片標題、短摘要與來源。 |
-| 官方案例與貼文案例卡 | `/admin/cases` | 編輯案例、查看案例總筆數、「更新貼文案例卡」可重選 `/feed` 的案例。直接修改 Neon 後重新整理網頁。 |
+| 官方案例與貼文案例卡 | `/admin/cases` | 編輯時可確認刪除案例。按「更新貼文案例卡」可重選 `/feed` 的案例，直接修改 Neon 後需重新整理網頁。 |
 | 可疑帳號 | `/admin/accounts` | 可修改 Threads 帳號 ID、案件狀態、查詢人數與資料連結，或確認刪除該帳號。 |
 | 已知服務 | [official-hosts.ts](lib/server/official-hosts.ts) | 品牌別名、主網域、完整主機與來源。 |
 | TWNIC 通報資料 | [JSON 快照](data/通報TWNIC詐騙網址彙整表_20261008.json) · [比對程式](lib/server/reported-urls.ts) | 2026-10-08 本機資料；替換後重新部署。 |
@@ -251,9 +251,9 @@
 | Motion | 面板開啟 0.28 秒／上移 10 px，關閉淡出 0.15 秒；切頁先淡出 0.12 秒，再淡入上移 0.28 秒，結果頁淡入 0.25 秒；客服回覆淡入 0.2 秒。 |
 | 減少動態效果 | 配合系統設定，停止跳動並省略淡入上移。 |
 | 伺服器入口 | [POST /api/widget](app/api/widget/route.ts) 驗證提交、執行查證並保存結果。 |
-| 重複提交 | 以場次 ID＋提交 ID 辨識重送，避免重複處理。 |
+| 重複提交 | 用瀏覽器產生的場次與重試金鑰辨識重送。重送同一筆資料會沿用完整的場次 ID 和提交 ID。 |
 | 字型下載 | 完整字集 WOFF2；目前不使用 TTF。 |
-| 等候逾時 | 前端最多等候 45 秒，逾時解除載入、保留輸入及提交 ID 供重試；取消等待不代表伺服器已停止處理。 |
+| 等候逾時 | 前端最多等候 45 秒。逾時會解除載入並保留輸入及重試金鑰。伺服器可能仍在處理。 |
 
 ### 資料儲存
 
@@ -267,14 +267,15 @@
 - **管理權限**：管理員登入後維護資料；受測者直接使用 Demo。
 - **保存期限**：紀錄沒有自動到期；開啟 Widget、取消勾選等動作不另存事件。
 - **回覆資料**：四功能共用 [types.ts](components/chatbot/types.ts) 的 `WidgetResponse`；段落、工具按鈕、引用證據與案例皆寫入既有 JSON，無須新增 SQL。
-- **初始化**：[schema.sql](lib/server/schema.sql)。
+- **五位數 ID**：Neon 為新增的場次與提交各自分配 `10000` 至 `99999`，用完即停止分配。既有紀錄保留原始 ID。本機預覽未連資料庫時不保存後台紀錄。
+- **初始化**：[schema.sql](lib/server/schema.sql)。已有資料庫須在部署前執行 [五位數 ID 遷移](lib/server/migrations/allocate-widget-ids.sql)。
 - **舊欄位清理**：[可疑帳號清理 SQL](lib/server/migrations/simplify-suspicious-accounts.sql)。
 
 ### 驗證狀態
 
 | 項目 | 狀態／指令 |
 | --- | --- |
-| 自動化測試 | 117 項，涵蓋四個查證功能、案例選取與場次日期。執行 `pnpm test`。 |
+| 自動化測試 | 122 項，涵蓋四個查證功能、案例選取、場次日期與編號分配。執行 `pnpm test`。 |
 | 測試用途 | 修改程式後，檢查查證結果、案例選取、工具按鈕與場次進度是否仍正常；只在執行 `pnpm test` 時運行。 |
 | 測試資料範圍 | 模擬 AI 與資料庫，不使用 API 額度，也不讀寫真實測試紀錄。 |
 | 靜態與建置指令 | 執行 `pnpm lint`、`pnpm exec next typegen` 後執行 `pnpm exec tsc --noEmit`。正式建置使用 `pnpm build`。 |

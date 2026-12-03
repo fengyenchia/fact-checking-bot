@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import type { AdminFormState } from "@/components/admin/form"
-import { removeAccount, writeAccount, writeCase } from "@/lib/admin/data"
+import { removeAccount, removeCase, writeAccount, writeCase } from "@/lib/admin/data"
 import { InvalidAdminInput } from "@/lib/admin/form-values"
 import { requireAdmin } from "@/lib/admin/session"
 import { prepareHomepageCards } from "@/lib/server/retrieval"
@@ -18,6 +18,18 @@ export async function saveCase(id: string | null, _previous: AdminFormState, for
     await writeCase(id, form)
   } catch (error) {
     return failed(error, "案例儲存失敗。請確認資料庫已完成初始化。")
+  }
+  revalidatePath("/admin/cases")
+  revalidatePath("/feed")
+  redirect("/admin/cases")
+}
+
+export async function deleteCase(id: string): Promise<AdminFormState> {
+  await requireAdmin()
+  try {
+    await removeCase(id)
+  } catch (error) {
+    return failed(error, "案例刪除失敗，請稍後重試。")
   }
   revalidatePath("/admin/cases")
   revalidatePath("/feed")

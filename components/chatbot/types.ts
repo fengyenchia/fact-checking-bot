@@ -82,6 +82,7 @@ export type WidgetResponse = {
   chatSegments?: ChatReplySegment[];
   cases: CaseCardData[];
   aiStatus?: "completed" | "unavailable" | "local";
+  recordIds?: { sessionId: string; submissionId: string };
 };
 
 export type WidgetTurn = {

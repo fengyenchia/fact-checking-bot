@@ -38,7 +38,7 @@ import { WidgetPageTransition } from "./widget-page-transition";
 import Image from "next/image";
 
 type ChatbotWidgetProps = {
-  sessionId: string;
+  sessionKey: string;
   scriptVersion: string;
   messages: readonly { id: string; text: string }[];
   dialogueSelecting: boolean;
@@ -72,11 +72,11 @@ function turnMatchesKind({ input }: WidgetTurn, kind: CheckKind) {
   }
 }
 
-function loadTurns(sessionId: string) {
+function loadTurns(sessionKey: string) {
   if (typeof window === "undefined") return [];
   try {
     const turns: unknown = JSON.parse(
-      sessionStorage.getItem(`threads-checks:${sessionId}`) ?? "[]",
+      sessionStorage.getItem(`threads-checks:${sessionKey}`) ?? "[]",
     );
     return Array.isArray(turns) ? (turns as WidgetTurn[]) : [];
   } catch {
@@ -85,7 +85,7 @@ function loadTurns(sessionId: string) {
 }
 
 export function ChatbotWidget({
-  sessionId,
+  sessionKey,
   scriptVersion,
   messages,
   dialogueSelecting,
@@ -99,7 +99,7 @@ export function ChatbotWidget({
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
   const [accountId, setAccountId] = useState("");
-  const [turns, setTurns] = useState<WidgetTurn[]>(() => loadTurns(sessionId));
+  const [turns, setTurns] = useState<WidgetTurn[]>(() => loadTurns(sessionKey));
   const [pendingKind, setPendingKind] = useState<CheckKind | null>(null);
   const [errors, setErrors] = useState<Partial<Record<CheckKind, string>>>({});
   const [invalidUrl, setInvalidUrl] = useState(false);
@@ -135,13 +135,13 @@ export function ChatbotWidget({
   useEffect(() => {
     try {
       sessionStorage.setItem(
-        `threads-checks:${sessionId}`,
+        `threads-checks:${sessionKey}`,
         JSON.stringify(turns),
       );
     } catch {
       // Storage can be unavailable in some browser modes.
     }
-  }, [sessionId, turns]);
+  }, [sessionKey, turns]);
 
   const syncTranscriptPosition = useCallback(() => {
     const panel = transcript.current;
@@ -316,9 +316,9 @@ export function ChatbotWidget({
     const input = inputs[kind];
     const fingerprint = JSON.stringify(input);
     const previous = submissions.current[kind];
-    const submissionId =
+    const submissionKey =
       previous?.fingerprint === fingerprint ? previous.id : crypto.randomUUID();
-    submissions.current[kind] = { fingerprint, id: submissionId };
+    submissions.current[kind] = { fingerprint, id: submissionKey };
 
     requestInProgress.current = true;
     setPendingKind(kind);
@@ -333,8 +333,8 @@ export function ChatbotWidget({
         signal: controller.signal,
         body: JSON.stringify({
           ...input,
-          submissionId,
-          sessionId,
+          submissionKey,
+          sessionKey,
           scriptVersion,
         }),
       });
@@ -348,6 +348,7 @@ export function ChatbotWidget({
         return;
       }
 
+      const submissionId = body.recordIds?.submissionId ?? submissionKey;
       setTurns((current) => [
         ...current,
         {

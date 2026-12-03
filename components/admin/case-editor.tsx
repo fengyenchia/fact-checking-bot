@@ -1,5 +1,6 @@
-import { saveCase } from "@/app/admin/data-actions"
+import { deleteCase, saveCase } from "@/app/admin/data-actions"
 import type { CaseRecord } from "@/lib/admin/data"
+import { DeleteRecordDialog } from "./delete-record-dialog"
 import { TextAreaField, TextField } from "./fields"
 import { AdminForm } from "./form"
 
@@ -27,6 +28,15 @@ export function CaseEditor({ entry }: { entry?: CaseRecord }) {
             : "儲存時，AI 會依商品類別和案例原文產生標題、手法標籤與卡片短摘要。"}
         </p>
       </AdminForm>
+      {entry && (
+        <div className="mt-4 border-t pt-3">
+          <DeleteRecordDialog
+            itemLabel="案例"
+            description={`確定要刪除「${entry.title}」嗎？`}
+            action={deleteCase.bind(null, entry.id)}
+          />
+        </div>
+      )}
     </section>
   )
 }

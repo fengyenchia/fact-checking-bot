@@ -176,6 +176,17 @@ test("server restores original text and rejects forged selection IDs", () => {
   assert.throws(() => app.validateSubmission(input("偽造內容")), /勾選的訊息/);
 });
 
+test("the widget requires opaque request keys even though saved IDs have five digits", () => {
+  const app = harness();
+  const raw = { ...input("", "opening-1"), sessionKey: "new-session-key", submissionKey: "new-submission-key" };
+  const validated = app.validateSubmission(raw);
+  assert.equal(validated.sessionKey, raw.sessionKey);
+  assert.equal(validated.submissionKey, raw.submissionKey);
+  assert.equal(validated.usesLegacyKeys, false);
+  assert.throws(() => app.validateSubmission({ ...raw, sessionKey: "10000" }), /測試場次或提交編號不符/);
+  assert.throws(() => app.validateSubmission({ ...raw, submissionKey: "10001" }), /測試場次或提交編號不符/);
+});
+
 test("the link and seller reply for each ticket question can be assessed in conversation order", () => {
   const app = harness();
   for (const question of scenario.ticketQuestions) {

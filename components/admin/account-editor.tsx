@@ -1,5 +1,6 @@
 import { deleteAccount, saveAccount } from "@/app/admin/data-actions"
 import type { AccountRecord } from "@/lib/admin/data"
+import { DeleteRecordDialog } from "./delete-record-dialog"
 import { TextField } from "./fields"
 import { AdminForm } from "./form"
 
@@ -16,13 +17,13 @@ export function AccountEditor({ entry }: { entry?: AccountRecord }) {
         <TextField name="sourceUrl" label="資料連結" type="url" required maxLength={2048} defaultValue={entry?.source_url ?? ""} />
       </AdminForm>
       {entry && (
-        <details className="mt-4 border-t pt-3">
-          <summary className="min-h-11 w-fit cursor-pointer py-3 text-sm font-medium text-destructive">
-            刪除帳號
-          </summary>
-          <p className="mb-3 text-sm">確定要將 @{entry.id} 從可疑帳號清單刪除嗎？</p>
-          <AdminForm action={deleteAccount.bind(null, entry.id)} label="確認刪除" pendingLabel="刪除中…" inline />
-        </details>
+        <div className="mt-4 border-t pt-3">
+          <DeleteRecordDialog
+            itemLabel="帳號"
+            description={`要將 @${entry.id} 從可疑帳號清單移除嗎？`}
+            action={deleteAccount.bind(null, entry.id)}
+          />
+        </div>
       )}
     </section>
   )

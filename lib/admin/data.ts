@@ -167,6 +167,12 @@ export async function writeCase(id: string | null, form: FormData) {
   if (!updated.length) throw new InvalidAdminInput("案例已變更，請重新開啟編輯表單。")
 }
 
+export async function removeCase(id: string) {
+  const sql = await editableDatabase()
+  const removed = await sql`DELETE FROM cases WHERE id = ${id} RETURNING id`
+  if (!removed.length) throw new InvalidAdminInput("找不到這筆案例。")
+}
+
 export type AccountRecord = {
   id: string
   case_status: string | null

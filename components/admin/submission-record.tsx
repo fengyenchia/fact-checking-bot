@@ -24,7 +24,7 @@ export function SubmissionGroup({ group }: { group: SubmissionSession }) {
     <section className="space-y-3 rounded-2xl border border-neutral-300 bg-neutral-200 p-4 dark:border-neutral-700 dark:bg-neutral-800" aria-labelledby={`session-${group.id}`}>
       <header className="space-y-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h3 id={`session-${group.id}`} className="font-semibold">最近查證 {displayTime(group.latestAt)}</h3>
+          <h3 id={`session-${group.id}`} className="font-semibold">最新查證時間 {displayTime(group.latestAt)}</h3>
           <p className="text-sm text-muted-foreground">{group.records.length} 筆查證</p>
         </div>
         <p className="break-all text-xs text-muted-foreground">場次 ID <span className="font-mono">{group.id}</span></p>
@@ -52,7 +52,7 @@ function SubmissionRecord({ record }: { record: Submission }) {
         <span className="ml-3 text-xs text-muted-foreground">{displayTime(record.created_at)}</span>
       </summary>
       <div className="space-y-5 border-t p-4 text-sm">
-        <p className="break-all text-xs text-muted-foreground">提交 {record.submission_id} · 劇本 {record.script_version}</p>
+        <p className="break-all text-xs text-muted-foreground">提交 {record.submission_id}</p>
         <div className="grid gap-6 md:grid-cols-2">
           <section className="min-w-0 space-y-2">
             <h4 className="font-semibold">受測者輸入</h4>
