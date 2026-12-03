@@ -18,7 +18,7 @@ export function CheckMenu({
   onHelp: () => void;
 }) {
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-64 flex-1 flex-col gap-5 px-5 pt-4 text-center">
+    <div className="mx-auto flex min-h-0 w-full max-w-80 flex-1 flex-col gap-8 px-5 pt-4 text-center">
       <p className="text-widget-body shrink-0">
         別慌別慌！
         <br />
@@ -30,7 +30,7 @@ export function CheckMenu({
         tabIndex={0}
         className={`min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none rounded-widget ${actionFocus}`}
       >
-        <div className="grid gap-2.5 pb-1">
+        <div className="w-full grid grid-cols-2 gap-2.5">
           {checkOrder.map((kind) => (
             <button
               key={kind}
@@ -53,7 +53,7 @@ export function CheckMenu({
 
 export function CheckGuide({ onHome }: { onHome: () => void }) {
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-72 flex-1 flex-col px-5 pt-4">
+    <div className="mx-auto flex min-h-0 w-full max-w-84 flex-1 flex-col px-5 pt-4">
       <section
         aria-labelledby="widget-guide-title"
         className="flex min-h-0 flex-1 flex-col rounded-widget border border-black3 p-4"

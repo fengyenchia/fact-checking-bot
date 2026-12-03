@@ -2,7 +2,6 @@ import "server-only"
 
 import type { CaseCardData } from "@/components/case-card"
 import { featuredPost } from "@/data/posts"
-import { scenarioVersion } from "@/data/scenarios/ticket"
 import { getDatabase } from "./database"
 import { embedText, hasOpenAi } from "./openai"
 
@@ -47,16 +46,25 @@ export async function findCases(query: string, productHint: string | null) {
   return rows.map((row) => ({ card: caseCard(row), summary: String(row.summary) }))
 }
 
+const feedCardsKey = "ticket-feed"
+
 export async function getHomepageCards(): Promise<CaseCardData[]> {
   const sql = getDatabase()
   if (!sql) return []
 
+  // Older selections were saved under the conversation version.
   const rows = await sql`
+    WITH saved AS (
+      SELECT cards FROM homepage_cards
+      WHERE script_version IN (${feedCardsKey}, 'demo', 'ticket-v1')
+      ORDER BY CASE script_version WHEN ${feedCardsKey} THEN 0 WHEN 'demo' THEN 1 ELSE 2 END
+      LIMIT 1
+    )
     SELECT entry.id, entry.title, entry.summary, entry.card_summary, entry.source_name, entry.source_url
-    FROM homepage_cards AS saved
+    FROM saved
     CROSS JOIN LATERAL jsonb_array_elements(saved.cards) WITH ORDINALITY AS selected(card, position)
     JOIN cases AS entry ON entry.id = selected.card->>'id'
-    WHERE saved.script_version = ${scenarioVersion} AND entry.included
+    WHERE entry.included
     ORDER BY selected.position
   `
   return rows.map(caseCard)
@@ -72,7 +80,7 @@ export async function prepareHomepageCards(): Promise<CaseCardData[]> {
 
   await sql`
     INSERT INTO homepage_cards (script_version, cards)
-    VALUES (${scenarioVersion}, ${JSON.stringify(cards)}::jsonb)
+    VALUES (${feedCardsKey}, ${JSON.stringify(cards)}::jsonb)
     ON CONFLICT (script_version) DO UPDATE SET cards = excluded.cards, updated_at = now()
   `
   return cards

@@ -1,6 +1,7 @@
 import "server-only"
 
 import { randomUUID } from "node:crypto"
+import { NeonDbError } from "@neondatabase/serverless"
 import type { ChatReplySegment, CheckResult } from "@/components/chatbot/types"
 import { getDatabase } from "@/lib/server/database"
 import { caseEmbeddingText, embedText, generateCaseMetadata, hasOpenAi } from "@/lib/server/openai"
@@ -182,9 +183,9 @@ export async function readAccounts() {
     FROM suspicious_accounts ORDER BY updated_at DESC, id` as AccountRecord[]
 }
 
-export async function writeAccount(id: string | null, form: FormData) {
+export async function writeAccount(originalId: string | null, form: FormData) {
   const sql = await editableDatabase()
-  const accountId = id ?? readValue(form, "id", "Threads 帳號", 60, true).replace(/^@/, "").toLowerCase()
+  const accountId = readValue(form, "id", "Threads 帳號", 60, true).replace(/^@/, "").toLowerCase()
   if (!/^[a-z0-9_.]+$/.test(accountId)) throw new InvalidAdminInput("請填寫 Threads 使用者名稱，例如 giveme_money。")
 
   const caseStatus = readValue(form, "caseStatus", "案件狀態", 80, true)
@@ -195,11 +196,19 @@ export async function writeAccount(id: string | null, form: FormData) {
     throw new InvalidAdminInput("查詢人數請填 0 以上、2,147,483,647 以下的整數。")
   }
 
-  if (id) {
-    const updated = await sql`UPDATE suspicious_accounts
-      SET case_status = ${caseStatus}, lookup_count = ${lookupCount}, source_url = ${sourceUrl}, updated_at = now()
-      WHERE id = ${accountId} RETURNING id`
-    if (!updated.length) throw new InvalidAdminInput("找不到這筆帳號。")
+  if (originalId !== null) {
+    try {
+      const updated = await sql`UPDATE suspicious_accounts
+        SET id = ${accountId}, case_status = ${caseStatus}, lookup_count = ${lookupCount},
+            source_url = ${sourceUrl}, updated_at = now()
+        WHERE id = ${originalId} RETURNING id`
+      if (!updated.length) throw new InvalidAdminInput("找不到這筆帳號。")
+    } catch (error) {
+      if (error instanceof NeonDbError && error.code === "23505") {
+        throw new InvalidAdminInput("這個帳號已列入清單。")
+      }
+      throw error
+    }
     return
   }
 
@@ -207,4 +216,10 @@ export async function writeAccount(id: string | null, form: FormData) {
     VALUES (${accountId}, ${caseStatus}, ${lookupCount}, ${sourceUrl})
     ON CONFLICT DO NOTHING RETURNING id`
   if (!added.length) throw new InvalidAdminInput("這個帳號已列入清單。")
+}
+
+export async function removeAccount(id: string) {
+  const sql = await editableDatabase()
+  const removed = await sql`DELETE FROM suspicious_accounts WHERE id = ${id} RETURNING id`
+  if (!removed.length) throw new InvalidAdminInput("找不到這筆帳號。")
 }

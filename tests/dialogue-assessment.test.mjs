@@ -176,6 +176,17 @@ test("server restores original text and rejects forged selection IDs", () => {
   assert.throws(() => app.validateSubmission(input("偽造內容")), /勾選的訊息/);
 });
 
+test("the link and seller reply for each ticket question can be assessed in conversation order", () => {
+  const app = harness();
+  for (const question of scenario.ticketQuestions) {
+    const reply = scenario.ticketReplyMessage(question);
+    const restored = app.validateSubmission({ ...input(""), messageIds: [reply.id, scenario.ticketLinkMessage.id] });
+    assert.deepEqual(Array.from(restored.selectedMessages, ({ text }) => text), [scenario.ticketLinkMessage.text, question.reply]);
+  }
+  assert.throws(() => app.validateSubmission(input("", "ticket-question-trade")), /勾選的訊息/);
+  assert.throws(() => app.validateSubmission(input("", "follow-up-1")), /勾選的訊息/);
+});
+
 const resultLayout = loadTs("components/chatbot/check-result-layout.tsx", {
   "react/jsx-runtime": jsxRuntime,
   "./types": widgetTypes,

@@ -3,7 +3,7 @@ import "server-only"
 import { domainToUnicode } from "node:url"
 import { parse } from "tldts"
 import { unknownUrlFallback, urlResultLabel, type WidgetResponse, type CheckResult as Result } from "@/components/chatbot/types"
-import { followUpMessages, openingMessages, scenarioVersion, ticketSellerId } from "@/data/scenarios/ticket"
+import { openingMessages, scenarioVersion, ticketLinkMessage, ticketQuestions, ticketReplyMessage, ticketSellerId } from "@/data/scenarios/ticket"
 import { parseWidgetUrl } from "@/lib/widget-url"
 import { accountCheckCopy } from "@/lib/account-check-copy"
 import { quickChatDisplaySegments } from "@/lib/quick-chat-actions"
@@ -17,7 +17,11 @@ import { findReportedDomain } from "./reported-urls"
 import { findCases } from "./retrieval"
 import { analyzeUnknownUrl } from "./url-analysis"
 
-const sellerMessages = [...openingMessages, ...followUpMessages].filter(({ sender }) => sender === "seller")
+const sellerMessages = [
+  ...openingMessages.filter(({ sender }) => sender === "seller"),
+  ticketLinkMessage,
+  ...ticketQuestions.map(ticketReplyMessage),
+]
 
 export type { WidgetResponse } from "@/components/chatbot/types"
 

@@ -17,7 +17,7 @@ export function ThreadsNavigation({ active }: { active: "home" | "messages" }) {
       className="relative z-20 grid w-full shrink-0 grid-cols-5 items-center border-t border-neutral-200 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
       <Link
-        href="/"
+        href="/feed"
         aria-label="首頁"
         aria-current={active === "home" ? "page" : undefined}
         className={`grid h-14 place-items-center rounded-xl ${active === "home" ? "text-black" : "text-neutral-500"}`}

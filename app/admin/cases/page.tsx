@@ -48,7 +48,7 @@ async function CasesContent({ searchParams }: { searchParams: Query }) {
         <div className="flex flex-wrap gap-2">
           <AdminForm
             action={regenerateHomepage}
-            label="更新首頁案例卡"
+            label="更新貼文案例卡"
             pendingLabel="更新中…"
             inline
           />

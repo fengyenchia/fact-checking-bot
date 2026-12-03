@@ -3,8 +3,6 @@ import { useState } from "react";
 import type { ScriptMessage } from "@/data/scenarios/ticket";
 import { Avatar } from "./avatar";
 
-const demoLink = "https://myship.payment-check.invalid/";
-
 export function ConversationMessage({
   message,
   selecting,
@@ -22,7 +20,7 @@ export function ConversationMessage({
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(demoLink);
+      await navigator.clipboard.writeText(message.text);
       setCopied(true);
     } catch {
       setCopied(false);
@@ -49,16 +47,24 @@ export function ConversationMessage({
         </button>
       ) : (
         <div className={bubbleClass}>
-          <p className={seller ? "select-text" : undefined}>{message.text}</p>
-          {seller && message.text.includes(demoLink) && !selecting && (
-            <button
-              type="button"
-              className="mt-1 flex min-h-8 cursor-pointer items-center gap-1 rounded-md text-xs font-medium text-neutral-700"
-              onClick={copyLink}
-            >
-              <IconCopy aria-hidden className="size-3.5" />
-              {copied ? "已複製網址" : "複製網址"}
-            </button>
+          {message.copyableLink ? (
+            <>
+              <button
+                type="button"
+                className="block min-h-11 cursor-pointer rounded-md text-left focus-visible:outline-2 focus-visible:outline-ring"
+                onClick={copyLink}
+                aria-label={`複製網址：${message.text}`}
+              >
+                <span className="block text-blue-600 underline decoration-dotted underline-offset-4">{message.text}</span>
+                <span className="mt-1 flex items-center gap-1 text-xs font-medium text-neutral-700">
+                  {copied ? <IconCheck aria-hidden className="size-3.5" /> : <IconCopy aria-hidden className="size-3.5" />}
+                  {copied ? "已複製網址" : "複製網址"}
+                </span>
+              </button>
+              <span role="status" className="sr-only">{copied ? "已複製網址" : ""}</span>
+            </>
+          ) : (
+            <p className={seller ? "select-text" : undefined}>{message.text}</p>
           )}
         </div>
       )}

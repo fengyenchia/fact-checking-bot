@@ -1,6 +1,8 @@
+import { ticketQuestions, type TicketQuestion } from "../data/scenarios/ticket"
+
 export type ConversationSession = {
   id: string;
-  sentAt: number | null;
+  questionId: TicketQuestion["id"] | null;
   dateKey: string;
 };
 
@@ -26,15 +28,14 @@ export function restoreConversationSession(
     if (
       saved && typeof saved === "object" &&
       "id" in saved && typeof saved.id === "string" && saved.id.length > 0 &&
-      "dateKey" in saved && saved.dateKey === dateKey &&
-      "sentAt" in saved &&
-      (saved.sentAt === null ||
-        (typeof saved.sentAt === "number" && Number.isFinite(saved.sentAt) && saved.sentAt >= 0))
+      "dateKey" in saved && saved.dateKey === dateKey
     ) {
-      return { id: saved.id, sentAt: saved.sentAt, dateKey };
+      const savedQuestionId = "questionId" in saved ? saved.questionId : null;
+      const question = ticketQuestions.find(({ id }) => id === savedQuestionId);
+      return { id: saved.id, questionId: question?.id ?? null, dateKey };
     }
   } catch {
     // Malformed or legacy storage must not carry progress into a new test day.
   }
-  return { id: crypto.randomUUID(), sentAt: null, dateKey };
+  return { id: crypto.randomUUID(), questionId: null, dateKey };
 }

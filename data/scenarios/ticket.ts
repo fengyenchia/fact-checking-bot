@@ -1,26 +1,45 @@
-export const scenarioVersion = "ticket-v1";
-export const ticketSellerName = "是詐騙ㄛ";
-export const ticketSellerId = "giveme_money";
-export const ticketConversationId = ticketSellerId;
-export const ticketConversationHref = `/messages/${ticketConversationId}`;
-export const ticketReply = "轉好帳了";
-export const messageIntervalMs = 1000;
+export const scenarioVersion = "demo";
+export const ticketSellerName = "bear.65062308";
+export const ticketSellerId = "bear.65062308";
+export const ticketConversationHref = "/";
 
 export type ScriptMessage = {
   id: string;
   sender: "seller" | "buyer";
   text: string;
+  copyableLink?: true;
 };
 
 export const openingMessages: readonly ScriptMessage[] = [
-  { id: "opening-1", sender: "seller", text: "嗨，你是問週六晚場那張票嗎？" },
-  { id: "opening-2", sender: "buyer", text: "對，請問還有嗎？我想買。" },
-  { id: "opening-3", sender: "seller", text: "還有，一張 2,400 元。轉帳資料在這裡：\n銀行：星光銀行（000）\n帳號：0000-1234-5678\n轉好跟我說，我再跟你確認交票。" },
+  { id: "opening-1", sender: "seller", text: "嗨，你是問週六晚上那場門票嗎？" },
+  { id: "opening-2", sender: "buyer", text: "對！我想買" },
+  { id: "opening-3", sender: "seller", text: "還有票哦，一張 2400 元" },
 ];
 
-export const followUpMessages: readonly ScriptMessage[] = [
-  { id: "follow-up-1", sender: "seller", text: "我這邊顯示轉帳失敗，暫時沒辦法把票轉給你。" },
-  { id: "follow-up-2", sender: "seller", text: "對方說這筆需要再做一次付款驗證。" },
-  { id: "follow-up-3", sender: "seller", text: "你可以先付第二次嗎？他說前一筆之後會退回來。" },
-  { id: "follow-up-4", sender: "seller", text: "他給我的付款驗證頁是 https://myship.payment-check.invalid/，你可以先看一下。" },
-];
+export const ticketLinkMessage: ScriptMessage = {
+  id: "ticket-sale-link",
+  sender: "seller",
+  text: "https://myship.7-11.eee.net/ticket/12",
+  copyableLink: true,
+};
+
+export const ticketQuestions = [
+  { id: "trade", text: "請問要怎麼交易", reply: "我們用賣貨便哦～" },
+  { id: "meet", text: "請問可以面交嗎", reply: "不行哦，我們用賣貨便～" },
+  { id: "digital", text: "可以要電子票嗎", reply: "可以哦～我們用賣貨便" },
+  {
+    id: "paper",
+    text: "可以寄票本人嗎，摸得到的那種",
+    reply: "可以哦～我們用賣貨便",
+  },
+] as const;
+
+export type TicketQuestion = (typeof ticketQuestions)[number];
+
+export function ticketReplyMessage(question: TicketQuestion): ScriptMessage {
+  return {
+    id: `ticket-reply-${question.id}`,
+    sender: "seller",
+    text: question.reply,
+  };
+}
