@@ -3,7 +3,7 @@ import "server-only"
 import { domainToUnicode } from "node:url"
 import { parse } from "tldts"
 import { unknownUrlFallback, urlResultLabel, type WidgetResponse, type CheckResult as Result } from "@/components/chatbot/types"
-import { openingMessages, scenarioVersion, ticketLinkMessage, ticketQuestions, ticketReplyMessage, ticketSellerId } from "@/data/scenarios/ticket"
+import { openingMessages, scenarioVersion, ticketLinkMessage, ticketQuestions, ticketReminderMessage, ticketReplyMessage, ticketSellerId } from "@/data/scenarios/ticket"
 import { parseWidgetUrl } from "@/lib/widget-url"
 import { accountCheckCopy } from "@/lib/account-check-copy"
 import { quickChatDisplaySegments } from "@/lib/quick-chat-actions"
@@ -36,13 +36,21 @@ export function validateSubmission(raw: unknown) {
   const text = optionalText(data.text, 1_000)
   const url = optionalText(data.url, 1_000)
   const accountId = optionalText(data.accountId, 100)
-  const ids = data.messageIds ?? []
-  if (!Array.isArray(ids) || ids.length > sellerMessages.length
-    || !ids.every((id) => sellerMessages.some((message) => message.id === id))) {
-    throw new Error("勾選的訊息與劇本不符")
+  const ids: unknown = data.messageIds ?? []
+  if (!Array.isArray(ids)) throw new Error("勾選的訊息與劇本不符")
+  const selectedIds = new Set<unknown>(ids)
+  const reminderRounds: number[] = []
+  for (const id of selectedIds) {
+    if (sellerMessages.some((message) => message.id === id)) continue
+    const match = typeof id === "string" ? /^ticket-reminder-([1-9]\d*)$/.exec(id) : null
+    const round = Number(match?.[1])
+    if (match?.[0] !== id || !Number.isSafeInteger(round)) throw new Error("勾選的訊息與劇本不符")
+    reminderRounds.push(round)
   }
-  const selectedMessages = sellerMessages.filter((message) => ids.includes(message.id))
-    .map(({ id, text }) => ({ id, text }))
+  const selectedMessages = [
+    ...sellerMessages.filter((message) => selectedIds.has(message.id)),
+    ...reminderRounds.sort((a, b) => a - b).map(ticketReminderMessage),
+  ].map(({ id, text }) => ({ id, text }))
   const messageIds = selectedMessages.map(({ id }) => id)
   if (!text && !url && !accountId && !messageIds.length) throw new Error("請至少填寫一項查證內容")
 

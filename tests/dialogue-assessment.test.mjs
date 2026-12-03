@@ -187,6 +187,21 @@ test("the link and seller reply for each ticket question can be assessed in conv
   assert.throws(() => app.validateSubmission(input("", "follow-up-1")), /勾選的訊息/);
 });
 
+test("repeated seller reminders have distinct IDs and restore canonical text in order", () => {
+  const app = harness();
+  const ids = Array.from({ length: 9 }, (_, i) => `ticket-reminder-${i + 1}`);
+  const restored = app.validateSubmission({
+    ...input(""),
+    messageIds: [...ids].reverse().concat("opening-1", ids[0]),
+    selectedMessages: [{ id: ids[0], text: "偽造內容" }],
+  });
+  assert.deepEqual(Array.from(restored.messageIds), ["opening-1", ...ids]);
+  assert.ok(restored.selectedMessages.slice(1).every(({ text }) => text === "請儘快轉帳喔。謝謝。"));
+  for (const id of ["ticket-follow-up-1", "ticket-reminder-01", "ticket-reminder-1\n", "ticket-reminder-9007199254740992"]) {
+    assert.throws(() => app.validateSubmission(input("", id)), /勾選的訊息/);
+  }
+});
+
 const resultLayout = loadTs("components/chatbot/check-result-layout.tsx", {
   "react/jsx-runtime": jsxRuntime,
   "./types": widgetTypes,

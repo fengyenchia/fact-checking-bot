@@ -36,6 +36,17 @@ export const ticketQuestions = [
 
 export type TicketQuestion = (typeof ticketQuestions)[number];
 
+export const ticketFollowUpChoices = ["好啊", "好喔", "好呀"] as const;
+export type TicketFollowUp = (typeof ticketFollowUpChoices)[number];
+
+export function ticketReminderMessage(round: number): ScriptMessage {
+  return {
+    id: `ticket-reminder-${round}`,
+    sender: "seller",
+    text: "請儘快轉帳喔。謝謝。",
+  };
+}
+
 export function ticketReplyMessage(question: TicketQuestion): ScriptMessage {
   return {
     id: `ticket-reply-${question.id}`,

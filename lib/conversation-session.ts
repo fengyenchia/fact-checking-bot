@@ -1,9 +1,10 @@
-import { ticketQuestions, type TicketQuestion } from "../data/scenarios/ticket"
+import { ticketFollowUpChoices, ticketQuestions, type TicketFollowUp, type TicketQuestion } from "../data/scenarios/ticket"
 
 export type ConversationSession = {
   id: string;
   questionId: TicketQuestion["id"] | null;
   dateKey: string;
+  followUps: TicketFollowUp[];
 };
 
 // A test day follows Taiwan's calendar, independently of the device time zone.
@@ -32,10 +33,15 @@ export function restoreConversationSession(
     ) {
       const savedQuestionId = "questionId" in saved ? saved.questionId : null;
       const question = ticketQuestions.find(({ id }) => id === savedQuestionId);
-      return { id: saved.id, questionId: question?.id ?? null, dateKey };
+      const followUps = question && "followUps" in saved && Array.isArray(saved.followUps)
+        ? saved.followUps.filter((choice: unknown): choice is TicketFollowUp =>
+            ticketFollowUpChoices.some((text) => text === choice),
+          )
+        : [];
+      return { id: saved.id, questionId: question?.id ?? null, dateKey, followUps };
     }
   } catch {
     // Malformed or legacy storage must not carry progress into a new test day.
   }
-  return { id: crypto.randomUUID(), questionId: null, dateKey };
+  return { id: crypto.randomUUID(), questionId: null, dateKey, followUps: [] };
 }

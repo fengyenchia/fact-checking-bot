@@ -16,18 +16,27 @@ test("Taiwan midnight starts a new test day, before UTC midnight", () => {
   assert.equal(conversationDateKey(afterMidnight), "2026-11-21");
 });
 
-test("same-day refresh preserves both the session ID and chosen question", () => {
-  const saved = { id: randomUUID(), questionId: "meet", dateKey: "2026-11-20" };
+test("same-day refresh preserves the session ID, chosen question and repeated follow-ups", () => {
+  const saved = { id: randomUUID(), questionId: "meet", dateKey: "2026-11-20", followUps: ["好啊", "好呀", "好啊"] };
   const restored = restoreConversationSession(JSON.stringify(saved), beforeMidnight);
   assert.equal(JSON.stringify(restored), JSON.stringify(saved));
 });
 
-test("next-day entry resets progress and gets a different ID", () => {
+test("a previous session with an initial question can start the new follow-up loop", () => {
   const saved = { id: randomUUID(), questionId: "meet", dateKey: "2026-11-20" };
+  const restored = restoreConversationSession(JSON.stringify(saved), beforeMidnight);
+  assert.equal(restored.id, saved.id);
+  assert.equal(restored.questionId, "meet");
+  assert.deepEqual(Array.from(restored.followUps), []);
+});
+
+test("next-day entry resets progress and gets a different ID", () => {
+  const saved = { id: randomUUID(), questionId: "meet", dateKey: "2026-11-20", followUps: ["好喔"] };
   const restored = restoreConversationSession(JSON.stringify(saved), afterMidnight);
   assert.notEqual(restored.id, saved.id);
   assert.equal(restored.questionId, null);
   assert.equal(restored.dateKey, "2026-11-21");
+  assert.deepEqual(Array.from(restored.followUps), []);
 });
 
 test("refreshing the new day again preserves its new session", () => {

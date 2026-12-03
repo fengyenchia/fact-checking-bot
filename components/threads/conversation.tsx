@@ -17,12 +17,15 @@ import {
 import {
   openingMessages,
   scenarioVersion,
+  ticketFollowUpChoices,
   ticketLinkMessage,
   ticketQuestions,
+  ticketReminderMessage,
   ticketReplyMessage,
   ticketSellerId,
   ticketSellerName,
   type ScriptMessage,
+  type TicketFollowUp,
   type TicketQuestion,
 } from "@/data/scenarios/ticket";
 import { Avatar } from "./avatar";
@@ -56,6 +59,7 @@ export function Conversation() {
   const messageArea = useRef<HTMLDivElement>(null);
   const latestMessage = useRef<HTMLDivElement>(null);
   const question = ticketQuestions.find(({ id }) => id === session?.questionId);
+  const followUpCount = session?.followUps.length ?? 0;
 
   useEffect(() => {
     let activeDay: string | null = null;
@@ -90,19 +94,27 @@ export function Conversation() {
 
   useEffect(() => {
     if (question && !dialogueSelecting) latestMessage.current?.scrollIntoView({ block: "end" });
-  }, [question, waitingForReply, dialogueSelecting]);
+  }, [question, followUpCount, waitingForReply, dialogueSelecting]);
 
-  function sendQuestion(choice: TicketQuestion) {
-    if (!session || session.questionId !== null) return;
-    const next = { ...session, questionId: choice.id };
+  function queueReply(next: ConversationSession) {
     rememberSession(next);
     setWaitingForReply(true);
     setSession(next);
   }
 
+  function sendQuestion(choice: TicketQuestion) {
+    if (!session || question || waitingForReply) return;
+    queueReply({ ...session, questionId: choice.id });
+  }
+
+  function sendFollowUp(choice: TicketFollowUp) {
+    if (!session || !question || waitingForReply) return;
+    queueReply({ ...session, followUps: [...session.followUps, choice] });
+  }
+
   function resetQuestion() {
     if (!session || session.questionId === null) return;
-    const next = { ...session, questionId: null };
+    const next = { ...session, questionId: null, followUps: [] };
     rememberSession(next);
     setWaitingForReply(false);
     setSelectedMessageIds([]);
@@ -111,11 +123,19 @@ export function Conversation() {
   }
 
   const messages: ScriptMessage[] = [...openingMessages];
-  if (question) {
+  if (question && session) {
     messages.push({ id: `ticket-question-${question.id}`, sender: "buyer", text: question.text }, ticketLinkMessage);
-    if (!waitingForReply) messages.push(ticketReplyMessage(question));
+    if (!waitingForReply || followUpCount > 0) messages.push(ticketReplyMessage(question));
+    session.followUps.forEach((text, index) => {
+      const round = index + 1;
+      messages.push({ id: `ticket-follow-up-${round}`, sender: "buyer", text });
+      if (!waitingForReply || round < followUpCount) messages.push(ticketReminderMessage(round));
+    });
   }
   const sellerMessages = messages.filter(({ sender }) => sender === "seller");
+  const options = question
+    ? ticketFollowUpChoices.map((text) => ({ text, select: () => sendFollowUp(text) }))
+    : ticketQuestions.map((choice) => ({ text: choice.text, select: () => sendQuestion(choice) }));
 
   return (
     <main className="relative flex h-full min-h-0 flex-col">
@@ -201,41 +221,36 @@ export function Conversation() {
         >
           <IconPlus className="size-5" />
         </span>
-        {question ? (
-          <div className="flex h-11 w-full min-w-0 items-center rounded-full bg-neutral-100 px-4 text-[15px] text-neutral-500">
+        <Popover.Root>
+          <Popover.Trigger
+            type="button"
+            disabled={!session || waitingForReply}
+            aria-label={question ? "訊息：選擇回覆" : "訊息：選擇提問"}
+            className="h-11 w-full min-w-0 cursor-pointer rounded-full bg-neutral-100 px-4 text-left text-[15px] text-neutral-500 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-ring"
+          >
             訊息……
-          </div>
-        ) : (
-          <Popover.Root>
-            <Popover.Trigger
-              type="button"
-              disabled={!session}
-              aria-label="訊息：選擇提問"
-              className="h-11 w-full min-w-0 cursor-pointer rounded-full bg-neutral-100 px-4 text-left text-[15px] text-neutral-500 focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              訊息……
-            </Popover.Trigger>
-            <Popover.Portal>
-              <Popover.Positioner side="top" align="end" sideOffset={8} className="z-45 w-[min(22rem,calc(100vw_-_2rem))]">
-                <Popover.Popup
-                  aria-label="選擇一個問題"
-                  className="group/questions grid max-h-[var(--available-height)] gap-1.5 overflow-y-auto rounded-widget border border-neutral-200 bg-white p-2 shadow-lg motion-safe:transition-[opacity,translate] motion-safe:duration-150 motion-safe:ease-out motion-safe:data-[starting-style]:translate-y-1 motion-safe:data-[starting-style]:opacity-0 motion-safe:data-[ending-style]:translate-y-1 motion-safe:data-[ending-style]:opacity-0"
-                >
-                  {ticketQuestions.map((choice) => (
-                    <Popover.Close
-                      key={choice.id}
-                      type="button"
-                      className="relative min-h-11 cursor-pointer rounded-widget bg-neutral-100 px-4 py-2 text-left text-[15px] leading-snug text-neutral-900 hover:bg-neutral-200 active:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-ring not-last:after:pointer-events-none not-last:after:absolute not-last:after:inset-x-4 not-last:after:-bottom-1 not-last:after:h-px not-last:after:bg-neutral-300 motion-safe:transition-[opacity,translate] motion-safe:duration-180 motion-safe:ease-out motion-safe:group-data-[starting-style]/questions:translate-y-2 motion-safe:group-data-[starting-style]/questions:opacity-0 motion-safe:nth-last-2:delay-30 motion-safe:nth-last-3:delay-60 motion-safe:nth-last-4:delay-90"
-                      onClick={() => sendQuestion(choice)}
-                    >
-                      {choice.text}
-                    </Popover.Close>
-                  ))}
-                </Popover.Popup>
-              </Popover.Positioner>
-            </Popover.Portal>
-          </Popover.Root>
-        )}
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner side="top" align="end" sideOffset={8} className="z-45 w-[min(22rem,calc(100vw_-_2rem))]">
+              <Popover.Popup
+                aria-label={question ? "選擇一則回覆" : "選擇一個問題"}
+                className="group/questions grid max-h-[var(--available-height)] gap-1.5 overflow-y-auto rounded-widget border border-neutral-200 bg-white p-2 shadow-lg motion-safe:transition-[opacity,translate] motion-safe:duration-150 motion-safe:ease-out motion-safe:data-[starting-style]:translate-y-1 motion-safe:data-[starting-style]:opacity-0 motion-safe:data-[ending-style]:translate-y-1 motion-safe:data-[ending-style]:opacity-0"
+              >
+                {options.map(({ text, select }) => (
+                  <Popover.Close
+                    key={text}
+                    type="button"
+                    disabled={waitingForReply}
+                    className="min-h-11 cursor-pointer rounded-widget bg-neutral-100 px-4 py-2 text-left text-[15px] leading-snug text-neutral-900 hover:bg-neutral-200 active:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-[opacity,translate] motion-safe:duration-180 motion-safe:ease-out motion-safe:group-data-[starting-style]/questions:translate-y-2 motion-safe:group-data-[starting-style]/questions:opacity-0 motion-safe:nth-last-2:delay-30 motion-safe:nth-last-3:delay-60 motion-safe:nth-last-4:delay-90"
+                    onClick={select}
+                  >
+                    {text}
+                  </Popover.Close>
+                ))}
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
       </div>
       {session && (
         <ChatbotWidget
