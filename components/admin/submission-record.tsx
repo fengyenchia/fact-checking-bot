@@ -1,13 +1,7 @@
 import type { Submission, SubmissionSession } from "@/lib/admin/data"
-import { checkLabels, dialogueRiskLabels, urlResultLabel } from "@/components/chatbot/types"
+import { checkLabels, dialogueRiskLabels, quickChatFailureSummary, urlResultLabel, type CheckKind } from "@/components/chatbot/types"
 import { DocumentLink } from "./document-link"
 
-const labels: Record<string, string> = {
-  dialogue: "對話風險",
-  url: "連結查證",
-  account: "帳號查證",
-  chat: "小客服",
-}
 const timeFormatter = new Intl.DateTimeFormat("zh-TW", {
   timeZone: "Asia/Taipei",
   dateStyle: "medium",
@@ -39,10 +33,10 @@ function SubmissionRecord({ record }: { record: Submission }) {
   const selectedMessages = request.selectedMessages ?? []
   const results = Object.entries(response?.results ?? {})
   const checkTypes = [
-    selectedMessages.length > 0 && labels.dialogue,
-    request.url && labels.url,
-    request.accountId && labels.account,
-    request.text && labels.chat,
+    selectedMessages.length > 0 && checkLabels.dialogue,
+    request.url && checkLabels.url,
+    request.accountId && checkLabels.account,
+    request.text && checkLabels.chat,
   ].filter(Boolean).join("、")
 
   return (
@@ -76,10 +70,11 @@ function SubmissionRecord({ record }: { record: Submission }) {
             {results.map(([kind, result]) => (
               <div key={kind} className="space-y-2 break-all">
                 <p>
-                  <span className="font-medium">{labels[kind] ?? kind}：</span>
+                  <span className="font-medium">{Object.hasOwn(checkLabels, kind) ? checkLabels[kind as CheckKind] : kind}：</span>
                   {kind === "url" && <>{urlResultLabel(result)} · </>}
                   {result.dialogueAssessment && <>{dialogueRiskLabels[result.dialogueAssessment.riskLevel]} · </>}
-                  {result.summary}{result.status === "failed" && "（可重試）"}
+                  {kind === "chat" && result.status === "failed" ? quickChatFailureSummary(result.summary) : result.summary}
+                  {result.status === "failed" && "（可重試）"}
                   {result.sourceUrl && <> · <DocumentLink href={result.sourceUrl}>查證來源</DocumentLink></>}
                 </p>
                 {kind === "url" && !!result.highlights?.length && (
@@ -88,7 +83,7 @@ function SubmissionRecord({ record }: { record: Submission }) {
                   </ul>
                 )}
                 {result.urlAnalysisStatus === "unavailable" && <p className="text-muted-foreground">本次網址 AI 分析未完成，保留「無法確定」與固定提示。</p>}
-                {result.caseSelection?.retrievalStatus === "unavailable" && <p className="text-muted-foreground">本次案例檢索未完成，小客服僅依輸入內容回覆。</p>}
+                {result.caseSelection?.retrievalStatus === "unavailable" && <p className="text-muted-foreground">本次案例檢索未完成，僅依輸入內容回覆。</p>}
                 {result.dialogueAssessment && (
                   <>
                     {result.dialogueAssessment.evidence.length > 0 && (

@@ -218,7 +218,7 @@ test("a failed reply displays one error instead of repeating AI and request erro
   const response = await harness({ apiError: true }).submit();
   const html = renderToStaticMarkup(createElement(QuickChatReply, { response, onCheck: () => {} }));
   assert.equal((html.match(/role="alert"/g) ?? []).length, 1);
-  assert.ok(html.includes("小客服暫時無法回覆，請稍後重試。"));
+  assert.ok(html.includes("快速對話暫時無法回覆，請稍後重試。"));
   assert.equal(html.includes("AI 說明暫時無法產生"), false);
 });
 

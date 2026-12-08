@@ -2,7 +2,7 @@ import "server-only"
 
 import { domainToUnicode } from "node:url"
 import { parse } from "tldts"
-import { unknownUrlFallback, urlResultLabel, type WidgetResponse, type CheckResult as Result } from "@/components/chatbot/types"
+import { quickChatUnavailableMessage, unknownUrlFallback, urlResultLabel, type WidgetResponse, type CheckResult as Result } from "@/components/chatbot/types"
 import { openingMessages, scenarioVersion, ticketLinkMessage, ticketQuestions, ticketReminderMessage, ticketReplyMessage, ticketSellerId } from "@/data/scenarios/ticket"
 import { parseWidgetUrl } from "@/lib/widget-url"
 import { accountCheckCopy } from "@/lib/account-check-copy"
@@ -240,7 +240,7 @@ export async function processSubmission(input: Submission, priorTurns: PriorChat
       response.aiStatus = "completed"
       results.chat = { status: "completed", summary: "已完成回覆與案例篩選。", caseSelection: { caseIds: reply.caseIds, retrievalStatus } }
     } catch {
-      results.chat = { status: "failed", summary: "小客服暫時無法回覆，請稍後重試。" }
+      results.chat = { status: "failed", summary: quickChatUnavailableMessage }
     }
     return response
   }

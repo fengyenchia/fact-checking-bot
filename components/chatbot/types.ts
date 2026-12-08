@@ -9,6 +9,13 @@ export const checkLabels = {
   chat: "快速對話",
 } as const;
 
+export const quickChatUnavailableMessage = `${checkLabels.chat}暫時無法回覆，請稍後重試。`;
+
+export function quickChatFailureSummary(summary: string) {
+  // Older submissions store the previous feature name in the fixed failure message.
+  return summary === "小客服暫時無法回覆，請稍後重試。" ? quickChatUnavailableMessage : summary;
+}
+
 export const checkImageUrls = {
   url: "/pictures/covers/url.png",
   dialogue: "/pictures/covers/dialogue.png",

@@ -133,7 +133,7 @@
 | 問題不相關 | 簡短說明可協助查證網購、社群買賣與售後交易風險。 |
 | RAG 未完成 | AI 仍可依本輪內容與前文回答，不附案例；後台記錄檢索狀態。 |
 | 本機預覽回覆 | 未同時設定 Neon 與 OpenAI 時，只提供固定建議，不放未經 AI 篩選的案例卡。 |
-| AI／選卡輸出失敗 | 提示「小客服暫時無法回覆，請稍後重試。」；保留輸入，不直接顯示 RAG 候選。 |
+| AI／選卡輸出失敗 | 提示「快速對話暫時無法回覆，請稍後重試。」；保留輸入，不直接顯示 RAG 候選。 |
 | 請求／儲存失敗 | 顯示連線或提交錯誤，保留輸入供重試。 |
 
 | 操作按鈕 | 出現條件 |
@@ -155,7 +155,7 @@
 
 | 項目 | 檔案 | 目前設定 |
 | --- | --- | --- |
-| 對話風險 | [dialogue-assessment.ts](lib/server/dialogue-assessment.ts) | 風險定義、網購手法、原句證據、案例引用及輸出 Schema。 |
+| 對話評估 | [dialogue-assessment.ts](lib/server/dialogue-assessment.ts) | 風險定義、網購手法、原句證據、案例引用及輸出 Schema。 |
 | 快速對話 | [quick-chat.ts](lib/server/quick-chat.ts) | 同時產生 `segments` 與 `caseIds`；每段最多 48 字元、目標約 2～3 行且完整結句，最多三段；具體比較本輪情境與案例，只使用三個查證工具。 |
 | 共用案例篩選 | [case-selection.ts](lib/server/case-selection.ts) | 兩功能共用選卡準則、ID 驗證、去重及 AI 順序；可選零至三張。 |
 | 案例欄位生成 | [openai.ts](lib/server/openai.ts) | 生成標題、手法標籤與卡片短摘要。 |
