@@ -7,6 +7,7 @@ import {
   DatabaseNotice,
 } from "@/components/admin/shell";
 import { SubmissionGroup } from "@/components/admin/submission-record";
+import { SubmissionPagination } from "@/components/admin/submission-pagination";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { readSubmissions } from "@/lib/admin/data";
 import { requireAdmin } from "@/lib/admin/session";
@@ -24,12 +25,9 @@ async function SubmissionsContent({ searchParams }: { searchParams: Query }) {
   const data = await readSubmissions(session, page).catch(() => undefined);
   if (!data) return <DatabaseNotice unavailable={data === undefined} />;
 
-  const href = (target: number) =>
-    `/admin?${new URLSearchParams({ session, page: String(target) })}`;
-
   return (
     <section className="space-y-5">
-      <h2 className="text-xl font-semibold">測試紀錄</h2>
+      <h2 id="test-records" className="scroll-mt-40 text-xl font-semibold sm:scroll-mt-44">測試紀錄</h2>
       <form
         className="flex flex-wrap items-end gap-2"
         method="get"
@@ -75,36 +73,7 @@ async function SubmissionsContent({ searchParams }: { searchParams: Query }) {
           </p>
         )}
       </div>
-      {(page > 1 || data.more) && (
-        <nav
-          aria-label="測試場次分頁"
-          className="flex items-center gap-3 text-sm"
-        >
-          {page > 1 && (
-            <Link
-              className={buttonVariants({
-                variant: "outline",
-                className: "min-h-11 px-4",
-              })}
-              href={href(page - 1)}
-            >
-              上一頁
-            </Link>
-          )}
-          <span>第 {page} 頁</span>
-          {data.more && (
-            <Link
-              className={buttonVariants({
-                variant: "outline",
-                className: "min-h-11 px-4",
-              })}
-              href={href(page + 1)}
-            >
-              下一頁
-            </Link>
-          )}
-        </nav>
-      )}
+      <SubmissionPagination page={data.page} totalPages={data.totalPages} session={session} />
     </section>
   );
 }

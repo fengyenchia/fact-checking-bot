@@ -56,36 +56,47 @@ export async function readSubmissions(session: string, page: number) {
   if (!sql) return null
 
   const [records, sessions] = await Promise.all([
-    sql`WITH candidates AS (
+    sql`WITH matched_sessions AS (
           SELECT session_id, max(created_at) AS latest_at
           FROM widget_submissions
           WHERE (${session} = '' OR session_id = ${session})
           GROUP BY session_id
-          ORDER BY latest_at DESC, session_id DESC
-          LIMIT ${sessionsPerPage + 1} OFFSET ${(page - 1) * sessionsPerPage}
+        ), page_info AS (
+          SELECT total_pages, LEAST(${page}::bigint, GREATEST(1, total_pages)) AS current_page
+          FROM (
+            SELECT (count(*) + ${sessionsPerPage - 1}) / ${sessionsPerPage} AS total_pages
+            FROM matched_sessions
+          ) totals
         ), session_page AS (
-          SELECT session_id, latest_at, count(*) OVER () > ${sessionsPerPage} AS has_more
-          FROM candidates
+          SELECT session_id, latest_at
+          FROM matched_sessions
           ORDER BY latest_at DESC, session_id DESC
-          LIMIT ${sessionsPerPage}
+          LIMIT ${sessionsPerPage} OFFSET (SELECT (current_page - 1) * ${sessionsPerPage} FROM page_info)
         )
         SELECT s.session_id, s.submission_id, s.script_version, s.request, s.response, s.created_at,
-               p.latest_at, p.has_more
-        FROM session_page p JOIN widget_submissions s USING (session_id)
+               p.latest_at, i.total_pages, i.current_page
+        FROM page_info i
+        LEFT JOIN session_page p ON true
+        LEFT JOIN widget_submissions s ON s.session_id = p.session_id
         ORDER BY p.latest_at DESC, p.session_id DESC, s.created_at, s.submission_id`,
     sql`SELECT session_id FROM widget_submissions
         GROUP BY session_id ORDER BY max(created_at) DESC, session_id DESC LIMIT 100`,
   ])
-  const rows = records as (Submission & { latest_at: string; has_more: boolean })[]
+  const rows = records as ((Submission & { latest_at: string } | { session_id: null }) & {
+    total_pages: string
+    current_page: string
+  })[]
   const groups = new Map<string, SubmissionSession>()
   for (const record of rows) {
+    if (record.session_id === null) continue
     const group = groups.get(record.session_id)
     if (group) group.records.push(record)
     else groups.set(record.session_id, { id: record.session_id, latestAt: record.latest_at, records: [record] })
   }
   return {
     groups: [...groups.values()],
-    more: rows[0]?.has_more ?? false,
+    page: Number(rows[0]?.current_page ?? 1),
+    totalPages: Number(rows[0]?.total_pages ?? 0),
     sessions: (sessions as { session_id: string }[]).map((row) => row.session_id),
   }
 }
