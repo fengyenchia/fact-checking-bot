@@ -258,6 +258,10 @@ export function Conversation() {
           sessionKey={session.id}
           scriptVersion={scenarioVersion}
           messages={sellerMessages}
+          prefilledInputs={{
+            url: ticketLinkMessage.text,
+            accountId: ticketSellerId,
+          }}
           dialogueSelecting={dialogueSelecting}
           onDialogueSelectingChange={setDialogueSelecting}
           selectedMessageIds={selectedMessageIds}

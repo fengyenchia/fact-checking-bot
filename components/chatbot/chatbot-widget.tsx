@@ -41,6 +41,10 @@ type ChatbotWidgetProps = {
   sessionKey: string;
   scriptVersion: string;
   messages: readonly { id: string; text: string }[];
+  prefilledInputs?: {
+    url?: string;
+    accountId?: string;
+  };
   dialogueSelecting: boolean;
   onDialogueSelectingChange: (selecting: boolean) => void;
   selectedMessageIds: readonly string[];
@@ -88,6 +92,7 @@ export function ChatbotWidget({
   sessionKey,
   scriptVersion,
   messages,
+  prefilledInputs,
   dialogueSelecting,
   onDialogueSelectingChange,
   selectedMessageIds,
@@ -291,6 +296,10 @@ export function ChatbotWidget({
   function openRelatedCheck(kind: CheckKind) {
     if (kind === "dialogue") beginDialogueSelection();
     else {
+      if (kind === "url") setUrl(prefilledInputs?.url ?? "");
+      if (kind === "account") setAccountId(prefilledInputs?.accountId ?? "");
+      setInvalidUrl(false);
+      setErrors((current) => ({ ...current, [kind]: undefined }));
       setDetailResultId(null);
       setActiveKind(kind);
     }
@@ -593,7 +602,7 @@ export function ChatbotWidget({
                     ) : (
                       <CheckMenu onHelp={() => setShowInstructions(true)} onSelect={(kind) => {
                         if (kind === "dialogue" && pendingKind !== "dialogue") beginDialogueSelection();
-                        else setActiveKind(kind);
+                        else openRelatedCheck(kind);
                       }} />
                     )}
                   </div>
