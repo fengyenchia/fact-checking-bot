@@ -1,4 +1,4 @@
-import { IconHome, IconInfoCircle, IconLink, IconMessage, IconMessages, IconUserCircle } from "@tabler/icons-react";
+import { IconHome, IconInfoCircle, IconLink, IconMessage, IconScreenshot, IconUserCircle } from "@tabler/icons-react";
 import { QuickChatLoading } from "./quick-chat";
 
 import { checkLabels, type CheckKind, type WidgetInput } from "./types";
@@ -6,7 +6,7 @@ import { checkLabels, type CheckKind, type WidgetInput } from "./types";
 const checkOrder = ["url", "dialogue", "account", "chat"] as const;
 const checkIcons = {
   url: IconLink,
-  dialogue: IconMessages,
+  dialogue: IconScreenshot,
   account: IconUserCircle,
   chat: IconMessage,
 };
@@ -24,26 +24,21 @@ export function CheckMenu({
   onHelp: () => void;
 }) {
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-80 flex-1 flex-col gap-8 px-5 pt-4 text-center">
-      <p className="text-widget-body shrink-0">
-        別慌別慌！
-        <br />
-        野原星之助來了☆ミ
-      </p>
+    <div className="mx-auto flex min-h-0 w-full max-w-80 flex-1 flex-col gap-8 px-5 pt-6 text-center">
       <div
         role="region"
         aria-label="查證功能選單"
         tabIndex={0}
         className={`min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none rounded-widget ${actionFocus}`}
       >
-        <div className="w-full grid grid-cols-2 gap-2.5">
+        <div className="w-2/3 mx-auto flex flex-col gap-2.5">
           {checkOrder.map((kind) => {
             const Icon = checkIcons[kind];
             return (
               <button
                 key={kind}
                 type="button"
-                className={`btn btn-yellow min-h-11 gap-1.5 px-2 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`}
+                className={kind == "chat" ? `flex btn btn-outline-black min-h-11 gap-1.5 px-2 mt-4 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}` : `flex btn btn-yellow min-h-11 gap-1.5 px-2 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`}
                 onClick={() => onSelect(kind)}
               >
                 <Icon aria-hidden className="size-[18px] shrink-0" />
@@ -52,10 +47,10 @@ export function CheckMenu({
             );
           })}
         </div>
-        <button type="button" className={`${menuLink} mt-5 mb-1 min-h-11`} onClick={onHelp}>
+        {/* <button type="button" className={`${menuLink} mt-4 mb-1 min-h-11`} onClick={onHelp}>
           <IconInfoCircle aria-hidden size={15} />
           如何使用？
-        </button>
+        </button> */}
       </div>
     </div>
   );

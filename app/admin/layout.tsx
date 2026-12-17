@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import type { ReactNode } from "react"
 
 export const metadata: Metadata = {
-  title: "這是詐騙嗎？｜後台",
+  title: "星之助在線打詐｜後台",
   robots: { index: false, follow: false },
 }
 

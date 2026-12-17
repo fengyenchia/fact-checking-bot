@@ -1,7 +1,8 @@
 import { CaseCarousel } from "@/components/case-card";
 import { OtherCheckActions, type FollowUpCheck } from "./check-result-layout";
 
-import { dialogueRiskLabels, digiatReportUrl, type WidgetTurn } from "./types";
+import { dialogueRiskLabels, type WidgetTurn } from "./types";
+import { ReportLinkDialog } from "./report-link-dialog";
 
 export function DialogueCheckResult({ turn, onCheck }: { turn: WidgetTurn; onCheck: (kind: FollowUpCheck) => void }) {
   const { results, cases } = turn.response;
@@ -42,9 +43,7 @@ export function DialogueCheckResult({ turn, onCheck }: { turn: WidgetTurn; onChe
       {hasRisk ? (
         <div className="space-y-2 text-center">
           <p className="text-widget-body">上述對話可能包含詐騙行為。<br />是否進行通報？</p>
-          <a href={digiatReportUrl} target="_blank" rel="noreferrer" className="btn btn-orange min-h-11 focus-visible:outline-2 focus-visible:outline-ring">
-            前往通報
-          </a>
+          <ReportLinkDialog className="btn btn-orange min-h-11 focus-visible:outline-2 focus-visible:outline-ring" />
         </div>
       ) : (
         <div className="space-y-3">

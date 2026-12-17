@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { digiatReportUrl } from "./types";
+import { ReportLinkDialog } from "./report-link-dialog";
 
 export type FollowUpCheck = "account" | "dialogue" | "chat";
 
@@ -36,9 +36,7 @@ export function OtherCheckActions({ onCheck }: { onCheck: (kind: FollowUpCheck) 
           {label}
         </button>
       ))}
-      <a href={digiatReportUrl} target="_blank" rel="noreferrer" className={`btn btn-orange min-h-11 ${actionFocus}`}>
-        前往通報
-      </a>
+      <ReportLinkDialog className={`btn btn-orange min-h-11 ${actionFocus}`} />
     </div>
   );
 }
@@ -46,9 +44,7 @@ export function OtherCheckActions({ onCheck }: { onCheck: (kind: FollowUpCheck) 
 export function CheckReportAction() {
   return (
     <div className="text-center">
-      <a href={digiatReportUrl} target="_blank" rel="noreferrer" className={`btn btn-orange min-h-11 w-full max-w-60 ${actionFocus}`}>
-        前往通報
-      </a>
+      <ReportLinkDialog className={`btn btn-orange min-h-11 w-full max-w-60 ${actionFocus}`} />
     </div>
   );
 }

@@ -4,9 +4,9 @@ export const digiatReportUrl = "https://fraudbuster.digiat.org.tw/accessibility/
 
 export const checkLabels = {
   url: "連結查證",
-  dialogue: "對話評估",
+  dialogue: "對話截圖",
   account: "帳號查證",
-  chat: "快速對話",
+  chat: "相關案例",
 } as const;
 
 export const quickChatUnavailableMessage = `${checkLabels.chat}暫時無法回覆，請稍後重試。`;
