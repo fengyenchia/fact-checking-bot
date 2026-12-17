@@ -269,9 +269,7 @@ export function ChatbotWidget({
   const showingChatHistory = activeKind === "chat" && activeTurns.length > 0;
   const pageKey = activeKind
     ? `${activeKind}:${detailResult ? detailResult.submissionId : showingChatHistory ? "history" : "input"}`
-    : showInstructions
-      ? "guide"
-      : "menu";
+    : "menu";
   const showChatIntro = activeKind === "chat";
   const coverSpacing =
     activeKind === null
@@ -311,7 +309,9 @@ export function ChatbotWidget({
     setOpen(nextOpen);
     if (nextOpen) {
       setActiveKind(null);
-      setShowInstructions(false);
+      const seenGuide = window.localStorage.getItem("widget-guide-seen");
+      setShowInstructions(!seenGuide);
+      if (!seenGuide) window.localStorage.setItem("widget-guide-seen", "1");
       setDetailResultId(null);
     }
   }
@@ -479,7 +479,7 @@ export function ChatbotWidget({
             alt="查證"
             width={60}
             height={60}
-            className="rounded-full shadow-md"
+            className="rounded-full shadow-md h-15 w-15"
           />
         </Dialog.Trigger>
         <Dialog.Portal>
@@ -738,14 +738,11 @@ export function ChatbotWidget({
                     </div>
                   ) : (
                     <div
-                      key={showInstructions ? "guide" : "menu"}
+                      key="menu"
                       className="flex min-h-0 flex-1 flex-col overflow-hidden"
                     >
-                      {!showInstructions && coverImage}
-                      {showInstructions ? (
-                        <CheckGuide onHome={() => setShowInstructions(false)} />
-                      ) : (
-                        <CheckMenu
+                      {coverImage}
+                      <CheckMenu
                           onHelp={() => setShowInstructions(true)}
                           onSelect={(kind) => {
                             if (
@@ -756,10 +753,12 @@ export function ChatbotWidget({
                             else openRelatedCheck(kind);
                           }}
                         />
-                      )}
                     </div>
                   )}
                 </WidgetPageTransition>
+              </AnimatePresence>
+              <AnimatePresence>
+                {showInstructions && <CheckGuide key="guide" onHome={() => setShowInstructions(false)} />}
               </AnimatePresence>
               <footer className="flex shrink-0 justify-end px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 {activeKind ? (

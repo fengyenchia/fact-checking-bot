@@ -20,7 +20,7 @@ export function CheckResultLayout({ subject, title, advice, children }: {
     <section aria-label={`${subject}查證結果`} className="mx-auto w-full max-w-96 space-y-6 px-5 pt-10 pb-3 text-black sm:pt-8">
       <div role="status" className="space-y-5 text-center">
         <p className="text-widget-subtitle">星之助已查核完畢！<br />此{subject}</p>
-        <h2 className="text-widget-warning text-balance">{title}</h2>
+        <h2 className="text-widget-warning text-balance"><span className={`result-title-mark ${title === "暫無疑慮" ? "result-title-mark-green" : title === "無法確定" ? "result-title-mark-yellow" : "result-title-mark-orange"}`}>{title}</span></h2>
         <p className="text-widget-subtitle text-orange">{advice}</p>
       </div>
       {children}

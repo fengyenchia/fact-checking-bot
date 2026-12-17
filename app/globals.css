@@ -25,6 +25,7 @@
   --black2: #464646;
   --black3: #6E6E6E;
   --black4: #D9D9D9;
+  --black5: #ECECEC;
   --yellow: #FECE2E;
   --yellow2: #FFDE71;
   --yellow3: #FFEAA4;
@@ -82,6 +83,8 @@
   --color-black: var(--black);
   --color-black2: var(--black2);
   --color-black3: var(--black3);
+  --color-black4: var(--black4);
+  --color-black5: var(--black5);
   --color-orange: var(--orange);
   --color-orange2: var(--orange2);
   --color-blue: var(--blue);
@@ -179,6 +182,27 @@
     letter-spacing: 0;
     color: var(--black);
   }
+
+  .result-title-mark {
+    position: relative;
+    z-index: 0;
+    display: inline-block;
+    isolation: isolate;
+  }
+
+  .result-title-mark::after {
+    position: absolute;
+    z-index: -1;
+    right: -0.4em;
+    bottom: 0.08em;
+    left: -0.4em;
+    height: 0.32em;
+    content: "";
+  }
+
+  .result-title-mark-orange::after { background: var(--orange2); }
+  .result-title-mark-green::after { background: var(--green); }
+  .result-title-mark-yellow::after { background: var(--yellow3); }
 
   .btn {
     @apply inline-flex items-center justify-center rounded-widget px-4 py-2 font-normal transition-colors duration-300 active:duration-0 border border-black disabled:pointer-events-none disabled:opacity-50 cursor-pointer;

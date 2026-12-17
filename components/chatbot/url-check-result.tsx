@@ -21,7 +21,7 @@ export function UrlCheckResult({ turn, onCheck }: { turn: WidgetTurn; onCheck: (
       {!!highlights.length && (
         <ul aria-label="連結查證重點" className="space-y-2">
           {highlights.map((highlight) => (
-            <li key={highlight} className="rounded-widget bg-yellow3 px-5 py-4 text-widget-body">
+            <li key={highlight} className="rounded-widget bg-black5 px-5 py-4 text-widget-body">
               {highlight}
             </li>
           ))}

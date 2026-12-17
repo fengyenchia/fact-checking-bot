@@ -1,5 +1,16 @@
-import { IconHome, IconInfoCircle, IconLink, IconMessage, IconScreenshot, IconUserCircle } from "@tabler/icons-react";
+import {
+  IconInfoCircle,
+  IconLink,
+  IconMessage,
+  IconScreenshot,
+  IconUserCircle,
+  IconChevronsRight,
+  IconMessageCircleQuestion
+} from "@tabler/icons-react";
 import { QuickChatLoading } from "./quick-chat";
+import Image from "next/image";
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { checkLabels, type CheckKind, type WidgetInput } from "./types";
 
@@ -8,7 +19,7 @@ const checkIcons = {
   url: IconLink,
   dialogue: IconScreenshot,
   account: IconUserCircle,
-  chat: IconMessage,
+  chat: IconMessageCircleQuestion,
 };
 const actionFocus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -31,71 +42,172 @@ export function CheckMenu({
         tabIndex={0}
         className={`min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none rounded-widget ${actionFocus}`}
       >
-        <div className="w-2/3 mx-auto flex flex-col gap-2.5">
+        <div className="w-full mx-auto flex flex-col gap-2.5">
           {checkOrder.map((kind) => {
             const Icon = checkIcons[kind];
             return (
               <button
                 key={kind}
                 type="button"
-                className={kind == "chat" ? `flex btn btn-outline-black min-h-11 gap-1.5 px-2 mt-4 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}` : `flex btn btn-yellow min-h-11 gap-1.5 px-2 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`}
+                className={
+                  kind == "chat"
+                    ? `flex btn btn-outline-black min-h-11 gap-1.5 px-2 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`
+                    : `flex btn btn-yellow min-h-11 gap-1.5 px-2 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`
+                    // ? `flex justify-between btn btn-outline-black min-h-11 pl-4 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`
+                    // : `flex justify-between btn btn-yellow min-h-11 pl-4 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`
+                }
                 onClick={() => onSelect(kind)}
               >
-                <Icon aria-hidden className="size-[18px] shrink-0" />
-                {checkLabels[kind]}
+                <Icon aria-hidden className="size-4.5 shrink-0" />
+                {checkLabels[kind] === "連結查證"
+                  ? "這個網址安全嗎？"
+                  : checkLabels[kind] === "對話截圖"
+                  ? "這段對話有問題嗎？"
+                  : checkLabels[kind] === "帳號查證"
+                  ? "這個賣家可信嗎？"
+                  : checkLabels[kind] === "相關案例"
+                  ? "我不知道該怎麼辦"
+                  : checkLabels[kind]}
+                  {/* <IconChevronsRight aria-hidden className="size-6 shrink-0" /> */}
               </button>
             );
           })}
         </div>
-        {/* <button type="button" className={`${menuLink} mt-4 mb-1 min-h-11`} onClick={onHelp}>
+        <button
+          type="button"
+          className={`${menuLink} mt-4 mb-1 min-h-11`}
+          onClick={onHelp}
+        >
           <IconInfoCircle aria-hidden size={15} />
-          如何使用？
-        </button> */}
+          使用說明
+        </button>
       </div>
     </div>
   );
 }
 
 export function CheckGuide({ onHome }: { onHome: () => void }) {
+  const [step, setStep] = useState(0);
+  const reducedMotion = useReducedMotion();
+  const pages = [
+    {
+      image: "/pictures/ui/button.png",
+      title: "哈囉！我是星之助☆彡",
+      body: (
+        <>
+          懷疑自己遇到詐騙了嗎？
+          <br />
+          放心交給我！
+        </>
+      ),
+    },
+    {
+      image: "/pictures/covers/url.png",
+      title: checkLabels.url,
+      body: (
+        <>
+          貼上可疑連結，
+          <br />
+          即可比對通報紀錄與資料庫，
+          <br />
+          確認連結安全性。
+        </>
+      ),
+    },
+    {
+      image: "/pictures/covers/dialogue.png",
+      title: checkLabels.dialogue,
+      body: (
+        <>
+          選取可疑對話，
+          <br />
+          即可透過 AI 分析是否涉及常見
+          <br />
+          詐騙手法。
+        </>
+      ),
+    },
+    {
+      image: "/pictures/covers/account.png",
+      title: checkLabels.account,
+      body: (
+        <>
+          輸入帳號 ID，
+          <br />
+          即可查詢官方通報紀錄
+          <br />
+          與被查詢次數。
+        </>
+      ),
+    },
+    {
+      image: "/pictures/covers/chat.png",
+      title: checkLabels.chat,
+      body: (
+        <>
+          輸入關鍵字如
+          <br />
+          商品名稱、物流平台等，
+          <br />
+          查看類似案例。
+        </>
+      ),
+    },
+  ];
+  const page = pages[step];
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-84 flex-1 flex-col px-5 pt-4">
-      <section
-        aria-labelledby="widget-guide-title"
-        className="flex min-h-0 flex-1 flex-col rounded-widget border border-black3 p-4"
-      >
+    <motion.div
+      initial={reducedMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      onClick={onHome}
+      className="absolute inset-0 z-30 grid place-items-center rounded-widget bg-black/40 px-5"
+      role="dialog"
+      aria-modal="true"
+      aria-label="使用說明"
+    >
+      <motion.div initial={reducedMotion ? false : { y: 12, scale: 0.98 }} animate={{ y: 0, scale: 1 }} transition={{ duration: 0.22 }} onClick={(event) => event.stopPropagation()} className="flex w-full max-w-80 flex-col items-center rounded-widget border border-black bg-white px-5 py-6 text-center text-black shadow-xl">
         <div
-          role="region"
-          aria-label="查證工具使用說明"
-          tabIndex={0}
-          className={`min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain scrollbar-none ${actionFocus}`}
+          className="mb-6 flex w-full gap-1"
+          aria-label={`第 ${step + 1} 步，共 5 步`}
         >
-          <h2 id="widget-guide-title" className="text-widget-body font-semibold text-center">
-            <span className="bg-linear-to-t from-yellow3 from-40% to-transparent to-40%">
-              我是野原星之助！
-            </span>
-          </h2>
-          <p className="text-widget-body">
-            透過四種簡易方式，結合政府官方的通報數據，幫助使用者快速辨認社群詐騙並通報。
-            <br />
-            一起將詐騙一網打盡吧！
-          </p>
-          <ul className="list-disc space-y-2 pl-5 text-widget-note">
-            <li><strong>連結查證：</strong>將使用者提供的連結與官方通報紀錄以及內建資料庫比對，判斷是否能安全打開該連結，以及是否需要通報。使用路徑：【首頁】{'>'}【連結查證】{'>'}【貼上連結】</li>
-            <li><strong>對話評估：</strong>使用者可以直接於聊天室內勾選可疑訊息並交由 AI 分析該對話是否包含常見詐騙手法。使用路徑：【首頁】{'>'}【對話評估】{'>'}【選取對話】</li>
-            <li><strong>帳號查證：</strong>比對已收錄的可疑 Threads 帳號，查看是否有通報紀錄。使用路徑：【首頁】{'>'}【帳號查證】{'>'}【輸入帳號 ID】</li>
-            <li><strong>快速對話：</strong>若不確定從何開始查證，可以以自然語言的方式，與聊天機器人直接對話並獲得後續行動建議。使用路徑：【首頁】{'>'}【快速對話】{'>'}【輸入事件描述】</li>
-          </ul>
+          {pages.map((_, index) => (
+            <span
+              key={index}
+              className={`h-1 flex-1 rounded-full ${index <= step ? "bg-black2" : "bg-black4"}`}
+            />
+          ))}
         </div>
-      </section>
-      <button
-        type="button"
-        className={`${menuLink} mt-1 min-h-11 shrink-0`}
-        onClick={onHome}
-      >
-        <IconHome aria-hidden size={16} />
-        回首頁
-      </button>
-    </div>
+        <AnimatePresence mode="wait" initial={false}><motion.div key={step} initial={reducedMotion ? false : { opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -14 }} transition={{ duration: 0.18 }} className="flex w-full flex-col items-center">
+        <Image
+          src={page.image}
+          alt=""
+          width={160}
+          height={130}
+          className="mb-5 h-32 w-40 object-contain"
+        />
+        <h2 className="text-widget-subtitle font-semibold">{page.title}</h2>
+        <p className="mt-2 min-h-24 text-widget-body">{page.body}</p>
+        </motion.div></AnimatePresence>
+        <div className="mt-3 flex w-full gap-2">
+        {step > 0 && <button type="button" className="btn btn-black min-h-11 flex-1" onClick={() => setStep(step - 1)}>{step === 1 ? "<< 上一頁" : `<< ${step-1} / 4`}</button>}
+        <button
+          type="button"
+          className="btn btn-black min-h-11 flex-1"
+          onClick={() =>
+            step === pages.length - 1 ? onHome() : setStep(step + 1)
+          }
+        >
+          {step === 0
+            ? "查看使用說明 >>"
+            : step === pages.length - 1
+              ? "馬上開始！"
+              : `${step + 1} / 4 >>`}
+        </button>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
@@ -130,7 +242,7 @@ export function CheckInput({
         <textarea
           rows={1}
           aria-label="快速對話問題"
-          placeholder="發生什麼了？"
+          placeholder="輸入關鍵字如：交易商品、物流平台等"
           maxLength={1000}
           className={`${chatFieldStyle} absolute inset-0 h-full resize-none overflow-y-auto scrollbar-none`}
           value={value}

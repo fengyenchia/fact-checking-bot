@@ -17,7 +17,7 @@ export function AccountCheckResult({ turn, onCheck }: { turn: WidgetTurn; onChec
         <span>已查詢人數</span>
         <strong className="text-right tabular-nums">{count.toLocaleString("zh-TW")} 人</strong>
       </div>
-      <p className="rounded-widget bg-yellow3 px-5 py-4 text-widget-body">{copy.highlight}</p>
+      <p className="rounded-widget bg-black5 px-5 py-4 text-widget-body">{copy.highlight}</p>
       <p className="text-center text-widget-body whitespace-pre-wrap">{copy.summary}</p>
       {reported ? <CheckReportAction /> : <OtherCheckActions onCheck={onCheck} />}
     </CheckResultLayout>

@@ -27,7 +27,9 @@ export function DialogueCheckResult({ turn, onCheck }: { turn: WidgetTurn; onChe
       <div role="status" className="space-y-1.5 text-center">
         <p className="text-widget-body">此對話</p>
         <h2 className="text-widget-warning">
-          {dialogueRiskLabels[assessment.riskLevel]}
+          <span className={`result-title-mark ${assessment.riskLevel === "insufficient" ? "result-title-mark-yellow" : "result-title-mark-orange"}`}>
+            {dialogueRiskLabels[assessment.riskLevel]}
+          </span>
         </h2>
         <p className={`text-widget-body ${hasRisk ? "font-semibold text-orange" : ""}`}>
           {hasRisk ? result.summary : "線索不足不代表交易安全，請補充相關訊息。"}
@@ -35,7 +37,7 @@ export function DialogueCheckResult({ turn, onCheck }: { turn: WidgetTurn; onChe
       </div>
       <ul aria-label="評估重點" className="space-y-2">
         {highlights.map((highlight) => (
-          <li key={highlight} className="rounded-widget bg-yellow3 px-4 py-2.5 text-widget-body text-black">
+          <li key={highlight} className="rounded-widget bg-black5 px-4 py-2.5 text-widget-body text-black">
             {highlight}
           </li>
         ))}
