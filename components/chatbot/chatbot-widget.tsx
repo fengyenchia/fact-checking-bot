@@ -311,7 +311,6 @@ export function ChatbotWidget({
       setActiveKind(null);
       const seenGuide = window.localStorage.getItem("widget-guide-seen");
       setShowInstructions(!seenGuide);
-      if (!seenGuide) window.localStorage.setItem("widget-guide-seen", "1");
       setDetailResultId(null);
     }
   }

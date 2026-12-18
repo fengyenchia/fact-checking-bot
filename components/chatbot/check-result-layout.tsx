@@ -7,7 +7,7 @@ const actionFocus = "focus-visible:outline-2 focus-visible:outline-offset-2 focu
 const alternatives: { kind: FollowUpCheck; label: string }[] = [
   { kind: "account", label: "帳號查證" },
   { kind: "dialogue", label: "對話截圖" },
-  { kind: "chat", label: "快速對話" },
+  { kind: "chat", label: "相關案例" },
 ];
 
 export function CheckResultLayout({ subject, title, advice, children }: {

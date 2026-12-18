@@ -89,6 +89,10 @@ export function CheckMenu({
 export function CheckGuide({ onHome }: { onHome: () => void }) {
   const [step, setStep] = useState(0);
   const reducedMotion = useReducedMotion();
+  function closeGuide() {
+    try { window.localStorage.setItem("widget-guide-seen", "1"); } catch { /* Storage may be unavailable. */ }
+    onHome();
+  }
   const pages = [
     {
       image: "/pictures/ui/button.png",
@@ -100,6 +104,7 @@ export function CheckGuide({ onHome }: { onHome: () => void }) {
           放心交給我！
         </>
       ),
+      disclosure: "星之助使用 AI 協助回答，結果僅供參考喔！",
     },
     {
       image: "/pictures/covers/url.png",
@@ -161,7 +166,7 @@ export function CheckGuide({ onHome }: { onHome: () => void }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      onClick={onHome}
+      onClick={closeGuide}
       className="absolute inset-0 z-30 grid place-items-center rounded-widget bg-black/40 px-5"
       role="dialog"
       aria-modal="true"
@@ -189,6 +194,7 @@ export function CheckGuide({ onHome }: { onHome: () => void }) {
         />
         <h2 className="text-widget-subtitle font-semibold">{page.title}</h2>
         <p className="mt-2 min-h-24 text-widget-body">{page.body}</p>
+        {step === 0 && <p className="mb-3 text-sm leading-5 text-black3">{pages[0].disclosure}</p>}
         </motion.div></AnimatePresence>
         <div className="mt-3 flex w-full gap-2">
         {step > 0 && <button type="button" className="btn btn-black min-h-11 flex-1" onClick={() => setStep(step - 1)}>{step === 1 ? "<< 上一頁" : `<< ${step-1} / 4`}</button>}
@@ -196,7 +202,7 @@ export function CheckGuide({ onHome }: { onHome: () => void }) {
           type="button"
           className="btn btn-black min-h-11 flex-1"
           onClick={() =>
-            step === pages.length - 1 ? onHome() : setStep(step + 1)
+            step === pages.length - 1 ? closeGuide() : setStep(step + 1)
           }
         >
           {step === 0
