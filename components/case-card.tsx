@@ -37,7 +37,7 @@ export function CaseCard({
       className={`relative flex h-full ${compact ? "min-h-32 p-2.5" : "min-h-40 p-3"} flex-col rounded-widget border border-black3 bg-white text-black hover:bg-muted/40 active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
     >
       <h4
-        className={`line-clamp-2 ${compact ? "min-h-7" : "min-h-12"} text-widget-subtitle text-center wrap-anywhere`}
+        className={`line-clamp-2 ${compact ? "min-h-7" : "min-h-12"} text-widget-body text-center wrap-anywhere`}
       >
         {item.title}
       </h4>

@@ -7,9 +7,10 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { createPortal } from "react-dom";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CaseCard, type CaseCardData } from "@/components/case-card";
+import { popularCaseGroups } from "@/data/popular-cases";
 
 const groups = [
   {
@@ -51,17 +52,20 @@ export function CaseSearch({
     cases: CaseCardData[];
     invalid: boolean;
   } | null>(null);
-  const [hotGroups, setHotGroups] = useState<Record<string, CaseCardData[]>>(
-    {},
-  );
   const [error, setError] = useState("");
+  const hotGroups = popularCaseGroups;
 
-  useEffect(() => {
-    void fetch("/api/case-search")
-      .then((response) => response.json())
-      .then((body) => setHotGroups(body.hotGroups ?? {}))
-      .catch(() => {});
-  }, []);
+  function showPresetSearch(value: string) {
+    setQuery(value);
+    setError("");
+    setFiltersOpen(false);
+    setResult({
+      query: value,
+      cases: hotGroups[value] ?? [],
+      invalid: false,
+    });
+    onResultChange(true);
+  }
 
   async function search(value: string) {
     const next = value.trim();
@@ -280,10 +284,7 @@ export function CaseSearch({
                 <button
                   type="button"
                   className="mb-2 text-widget-body"
-                  onClick={() => {
-                    setQuery(item);
-                    void search(item);
-                  }}
+                  onClick={() => showPresetSearch(item)}
                 >
                   #{item.replaceAll(" ", " #")}
                 </button>

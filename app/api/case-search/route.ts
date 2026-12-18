@@ -1,14 +1,9 @@
 import { NextResponse } from "next/server";
-import { popularCaseGroups } from "@/data/popular-cases";
 import { caseIdsSchema, selectedCaseCards } from "@/lib/server/case-selection";
 import { findCases } from "@/lib/server/retrieval";
 import { generateStructuredOutput, hasOpenAi } from "@/lib/server/openai";
 
 const noStore = { "Cache-Control": "no-store" };
-
-export async function GET() {
-  return NextResponse.json({ hotGroups: popularCaseGroups }, { headers: noStore });
-}
 
 export async function POST(request: Request) {
   if (request.headers.get("sec-fetch-site") === "cross-site") return NextResponse.json({ error: "無法送出搜尋。" }, { status: 403, headers: noStore });
