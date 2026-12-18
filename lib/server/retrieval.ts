@@ -15,6 +15,7 @@ function caseCard(row: Record<string, unknown>): CaseCardData {
     summary: typeof row.card_summary === "string" ? row.card_summary : excerpt,
     sourceName: String(row.source_name),
     sourceUrl: String(row.source_url),
+    sourceDate: row.source_date ? String(row.source_date) : undefined,
   }
 }
 
@@ -24,7 +25,7 @@ export async function findCases(query: string, productHint: string | null) {
 
   const embedding = JSON.stringify(await embedText(query))
   const rows = await sql`
-    SELECT id, title, summary, card_summary, source_name, source_url
+    SELECT id, title, summary, card_summary, source_name, source_url, source_date
     FROM (
       SELECT *, 1 - (embedding <=> ${embedding}::vector) AS similarity,
         CASE WHEN ${productHint}::text IS NOT NULL
@@ -37,10 +38,10 @@ export async function findCases(query: string, productHint: string | null) {
       WHERE included AND embedding IS NOT NULL
     ) AS candidates
     WHERE source_url LIKE 'https://%'
-      AND similarity >= 0.25
-      AND (similarity >= 0.4 OR product_score + method_score > 0)
+      AND similarity >= 0.18
+      AND (similarity >= 0.32 OR product_score + method_score > 0)
     ORDER BY similarity + product_score + method_score DESC, id
-    LIMIT 3
+    LIMIT 12
   `
 
   return rows.map((row) => ({ card: caseCard(row), summary: String(row.summary) }))

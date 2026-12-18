@@ -133,6 +133,8 @@
 }
 
 @layer base {
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
   * {
     @apply border-border outline-ring/50;
   }
@@ -196,7 +198,7 @@
     right: -0.4em;
     bottom: 0.08em;
     left: -0.4em;
-    height: 0.32em;
+    height: 0.6em;
     content: "";
   }
 

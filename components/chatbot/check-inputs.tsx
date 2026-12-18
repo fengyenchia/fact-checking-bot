@@ -248,7 +248,7 @@ export function CheckInput({
         <textarea
           rows={1}
           aria-label="快速對話問題"
-          placeholder="輸入關鍵字如：交易商品、物流平台等"
+          placeholder="輸入關鍵字"
           maxLength={1000}
           className={`${chatFieldStyle} absolute inset-0 h-full resize-none overflow-y-auto scrollbar-none`}
           value={value}

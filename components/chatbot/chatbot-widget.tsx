@@ -21,6 +21,7 @@ import { preload } from "react-dom";
 
 import { parseWidgetUrl } from "@/lib/widget-url";
 import { AccountCheckResult } from "./account-check-result";
+import { CaseSearch } from "./case-search";
 import { CheckGuide, CheckInput, CheckMenu } from "./check-inputs";
 import { DialogueCheckResult } from "./dialogue-check-result";
 import { QuickChatHistory } from "./quick-chat";
@@ -101,6 +102,8 @@ export function ChatbotWidget({
 }: ChatbotWidgetProps) {
   const [open, setOpen] = useState(false);
   const [activeKind, setActiveKind] = useState<CheckKind | null>(null);
+  const [caseSearchHasResult, setCaseSearchHasResult] = useState(false);
+  const [overlayContainer, setOverlayContainer] = useState<HTMLDivElement | null>(null);
   const [showInstructions, setShowInstructions] = useState(false);
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
@@ -484,7 +487,10 @@ export function ChatbotWidget({
         <Dialog.Portal>
           <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/25 transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none" />
           <Dialog.Popup
-            ref={popup}
+            ref={(node) => {
+              popup.current = node;
+              setOverlayContainer(node);
+            }}
             initialFocus={headingRef}
             finalFocus={dialogueSelecting ? false : triggerRef}
             style={
@@ -512,7 +518,8 @@ export function ChatbotWidget({
                 >
                   <header
                     className={
-                      showingDetailResult
+                      showingDetailResult ||
+                      (activeKind === "chat" && caseSearchHasResult)
                         ? "sr-only"
                         : "shrink-0 px-3 pt-12 text-center sm:px-5 sm:pt-7 [@media(max-height:32rem)]:pt-3"
                     }
@@ -527,7 +534,12 @@ export function ChatbotWidget({
                         : "星之助在線打詐"}
                     </Dialog.Title>
                   </header>
-                  {detailResult ? (
+                  {activeKind === "chat" ? (
+                    <CaseSearch
+                      overlayContainer={overlayContainer}
+                      onResultChange={setCaseSearchHasResult}
+                    />
+                  ) : detailResult ? (
                     <div
                       key={detailResult.submissionId}
                       ref={transcript}
@@ -644,12 +656,7 @@ export function ChatbotWidget({
                   ) : activeKind ? (
                     <div
                       ref={transcript}
-                      tabIndex={activeKind === "chat" ? 0 : undefined}
-                      role={activeKind === "chat" ? "region" : undefined}
-                      aria-label={
-                        activeKind === "chat" ? "快速對話內容" : undefined
-                      }
-                      className={`${checkBody} ${checkIntroSpacing} ${activeKind === "chat" ? "scrollbar-none" : ""}`}
+                      className={`${checkBody} ${checkIntroSpacing}`}
                     >
                       {showChatIntro ? (
                         <div className="my-auto flex shrink-0 flex-col gap-5 px-5">
