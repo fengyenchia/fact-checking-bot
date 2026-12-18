@@ -234,14 +234,14 @@ export function Conversation() {
             <Popover.Positioner side="top" align="end" sideOffset={8} className="z-45 w-[min(22rem,calc(100vw_-_2rem))]">
               <Popover.Popup
                 aria-label={question ? "選擇一則回覆" : "選擇一個問題"}
-                className="group/questions grid max-h-[var(--available-height)] gap-1.5 overflow-y-auto rounded-widget border border-neutral-200 bg-white p-2 shadow-lg motion-safe:transition-[opacity,translate] motion-safe:duration-150 motion-safe:ease-out motion-safe:data-[starting-style]:translate-y-1 motion-safe:data-[starting-style]:opacity-0 motion-safe:data-[ending-style]:translate-y-1 motion-safe:data-[ending-style]:opacity-0"
+                className="group/questions grid max-h-[var(--available-height)] gap-1.5 overflow-y-auto rounded-widget border border-neutral-200 bg-white p-2 shadow-lg motion-safe:transition-[opacity,translate] motion-safe:duration-150 motion-safe:ease-out motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0 motion-safe:data-[ending-style]:translate-y-1 motion-safe:data-[ending-style]:opacity-0"
               >
                 {options.map(({ text, select }) => (
                   <Popover.Close
                     key={text}
                     type="button"
                     disabled={waitingForReply}
-                    className="min-h-11 cursor-pointer rounded-widget bg-neutral-100 px-4 py-2 text-left text-[15px] leading-snug text-neutral-900 hover:bg-neutral-200 active:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-[opacity,translate] motion-safe:duration-180 motion-safe:ease-out motion-safe:group-data-[starting-style]/questions:translate-y-2 motion-safe:group-data-[starting-style]/questions:opacity-0 motion-safe:nth-last-2:delay-30 motion-safe:nth-last-3:delay-60 motion-safe:nth-last-4:delay-90"
+                    className="min-h-11 cursor-pointer rounded-widget bg-neutral-100 px-4 py-2 text-left text-[15px] leading-snug text-neutral-900 hover:bg-neutral-200 active:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-[opacity,translate] motion-safe:duration-180 motion-safe:ease-out motion-safe:group-starting/questions:translate-y-2 motion-safe:group-starting/questions:opacity-0 motion-safe:nth-last-2:delay-30 motion-safe:nth-last-3:delay-60 motion-safe:nth-last-4:delay-90"
                     onClick={select}
                   >
                     {text}

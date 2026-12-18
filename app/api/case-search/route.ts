@@ -1,41 +1,13 @@
 import { NextResponse } from "next/server";
+import { popularCaseGroups } from "@/data/popular-cases";
 import { caseIdsSchema, selectedCaseCards } from "@/lib/server/case-selection";
-import { findCases, getHomepageCards } from "@/lib/server/retrieval";
+import { findCases } from "@/lib/server/retrieval";
 import { generateStructuredOutput, hasOpenAi } from "@/lib/server/openai";
 
 const noStore = { "Cache-Control": "no-store" };
 
 export async function GET() {
-  try {
-    const merchQueries = [
-      "應援小物 假客服",
-      "偶像周邊 冒充客服 退款",
-      "網購周邊 假客服 要求認證轉帳",
-    ];
-    const [mango, merchResults, homepage] = await Promise.all([
-      findCases("芒果 賣貨便", null).catch(() => []),
-      Promise.allSettled(merchQueries.map((query) => findCases(query, null))),
-      getHomepageCards(),
-    ]);
-    const hotGroups = {
-      "芒果 賣貨便": mango.length ? mango.map(({ card }) => card) : homepage.slice(0, 3),
-      "應援小物 假客服": merchResults.flatMap((result) =>
-        result.status === "fulfilled" ? result.value.map(({ card }) => card) : [],
-      ),
-    };
-    const used = new Set(hotGroups["芒果 賣貨便"].map(({ id }) => id));
-    hotGroups["應援小物 假客服"] = hotGroups["應援小物 假客服"]
-      .filter(({ id }) => {
-        if (used.has(id)) return false;
-        used.add(id);
-        return true;
-      })
-      .sort((a, b) => (b.sourceDate ?? "").localeCompare(a.sourceDate ?? ""))
-      .slice(0, 3);
-    return NextResponse.json({ hotGroups }, { headers: noStore });
-  } catch {
-    return NextResponse.json({ hotGroups: { "芒果 賣貨便": [], "應援小物 假客服": [] } }, { headers: noStore });
-  }
+  return NextResponse.json({ hotGroups: popularCaseGroups }, { headers: noStore });
 }
 
 export async function POST(request: Request) {

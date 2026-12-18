@@ -146,7 +146,7 @@ export function CaseSearch({
               height={220}
               loading="eager"
               unoptimized
-              className="h-auto min-h-0 w-[55%] max-w-55 object-contain motion-safe:animate-spin motion-safe:[animation-duration:1.8s]"
+              className="h-auto min-h-0 w-[55%] max-w-55 object-contain motion-safe:animate-spin motion-safe:animation-duration-[1.8s]"
             />
             <p className="text-widget-body">努力搜尋中...敬請稍後.....</p>
           </motion.div>

@@ -4,7 +4,6 @@ import { Dialog } from "@base-ui/react/dialog";
 import {
   IconChevronLeft,
   IconHomeFilled,
-  IconShieldCheck,
   IconX,
 } from "@tabler/icons-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -294,7 +293,7 @@ export function ChatbotWidget({
       height={220}
       loading="eager"
       unoptimized
-      className={`mx-auto ${coverSpacing} ${showCheckSpinner ? "motion-safe:animate-spin motion-safe:[animation-duration:1.8s]" : ""}`}
+      className={`mx-auto ${coverSpacing} ${showCheckSpinner ? "motion-safe:animate-spin motion-safe:animation-duration-[1.8s]" : ""}`}
     />
   );
   const hasInput =
@@ -474,7 +473,7 @@ export function ChatbotWidget({
         <Dialog.Trigger
           ref={triggerRef}
           hidden={dialogueSelecting}
-          className={`${floatingPosition} animate-bounce cursor-pointer active:duration-0 focus-visible:outline-2 rounded-full focus-visible:outline-offset-2 focus-visible:outline-ring [&[hidden]]:hidden`}
+          className={`${floatingPosition} animate-bounce cursor-pointer active:duration-0 focus-visible:outline-2 rounded-full focus-visible:outline-offset-2 focus-visible:outline-ring [[hidden]]:hidden`}
         >
           <Image
             src="/pictures/ui/button.png"
@@ -485,7 +484,7 @@ export function ChatbotWidget({
           />
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/25 transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none" />
+          <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/25 transition-opacity duration-150 starting:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none" />
           <Dialog.Popup
             ref={(node) => {
               popup.current = node;
@@ -499,7 +498,7 @@ export function ChatbotWidget({
                 "--widget-viewport-bottom": "0px",
               } as CSSProperties
             }
-            className="widget-font fixed inset-x-0 bottom-[var(--widget-viewport-bottom)] z-50 flex h-[min(42rem,86dvh,var(--widget-viewport-height))] flex-col [container-type:size] outline-none transition-opacity duration-150 data-[ending-style]:opacity-0 data-[ending-style]:pointer-events-none motion-reduce:transition-none sm:inset-x-auto sm:right-4 sm:bottom-[max(var(--widget-viewport-bottom),calc(11rem+env(safe-area-inset-bottom)))] sm:h-[min(39rem,calc(100dvh-12rem),var(--widget-viewport-height))] sm:w-105 [@media(max-height:32rem)]:bottom-[var(--widget-viewport-bottom)] [@media(max-height:32rem)]:h-[min(100dvh,var(--widget-viewport-height))]"
+            className="widget-font fixed inset-x-0 bottom-(--widget-viewport-bottom) z-50 flex h-[min(42rem,86dvh,var(--widget-viewport-height))] flex-col @container/size outline-none transition-opacity duration-150 data-ending-style:opacity-0 data-ending-style:pointer-events-none motion-reduce:transition-none sm:inset-x-auto sm:right-4 sm:bottom-[max(var(--widget-viewport-bottom),calc(11rem+env(safe-area-inset-bottom)))] sm:h-[min(39rem,calc(100dvh-12rem),var(--widget-viewport-height))] sm:w-105 [@media(max-height:32rem)]:bottom-(--widget-viewport-bottom) [@media(max-height:32rem)]:h-[min(100dvh,var(--widget-viewport-height))]"
           >
             <motion.div
               className="flex h-full min-h-0 flex-col overflow-hidden rounded-widget border border-border bg-background text-foreground shadow-xl"

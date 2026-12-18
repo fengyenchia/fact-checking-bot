@@ -23,7 +23,7 @@ export function QuickChatLoading() {
         height={220}
         loading="eager"
         unoptimized
-        className="h-auto min-h-0 w-[55%] max-w-55 object-contain motion-safe:animate-spin motion-safe:[animation-duration:1.8s]"
+        className="h-auto min-h-0 w-[55%] max-w-55 object-contain motion-safe:animate-spin motion-safe:animation-duration-[1.8s]"
       />
       <span className="text-widget-note text-black">努力讀取中…敬請稍候</span>
     </div>

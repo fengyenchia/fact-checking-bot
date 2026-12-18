@@ -1,10 +1,8 @@
 import {
   IconInfoCircle,
   IconLink,
-  IconMessage,
   IconScreenshot,
   IconUserCircle,
-  IconChevronsRight,
   IconMessageCircleQuestion
 } from "@tabler/icons-react";
 import { QuickChatLoading } from "./quick-chat";
@@ -68,7 +66,6 @@ export function CheckMenu({
                   : checkLabels[kind] === "相關案例"
                   ? "我不知道該怎麼辦"
                   : checkLabels[kind]}
-                  {/* <IconChevronsRight aria-hidden className="size-6 shrink-0" /> */}
               </button>
             );
           })}
