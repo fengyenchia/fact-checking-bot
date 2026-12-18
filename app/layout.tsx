@@ -5,10 +5,10 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://is-this-a-scam-demo.vercel.app/"),
   title: "星之助在線打詐｜網購防詐查證小工具",
   description:
-    "在模擬 Threads 交易情境中，透過連結查證、帳號查證、對話評估與 AI 快速對話，辨識網購詐騙線索並取得查證與通報建議。",
+    "在模擬 Threads 交易情境中，透過連結查證、帳號查證、對話截圖與 AI 快速對話，辨識網購詐騙線索並取得查證與通報建議。",
   openGraph: {
     title: "星之助在線打詐｜網購防詐查證小工具",
-    description: "透過連結查證、帳號查證、對話評估與快速對話，辨識網購詐騙線索。",
+    description: "透過連結查證、帳號查證、對話截圖與快速對話，辨識網購詐騙線索。",
     locale: "zh_TW",
     type: "website",
   },

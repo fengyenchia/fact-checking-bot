@@ -200,7 +200,7 @@ test("each paragraph is immediately followed by its own action, without repeatin
   const firstText = html.indexOf(response.chatSegments[0].text);
   const firstButton = html.indexOf("前往連結查證");
   const secondText = html.indexOf(response.chatSegments[1].text);
-  const secondButton = html.indexOf("前往對話評估");
+  const secondButton = html.indexOf("前往對話截圖");
   assert.ok(firstText >= 0 && firstText < firstButton && firstButton < secondText && secondText < secondButton);
   assert.equal(html.split(response.chatSegments[0].text).length - 1, 1);
   assert.equal(html.includes(widgetTypes.digiatReportUrl), false);
@@ -234,7 +234,7 @@ test("case cards stay below every paragraph and action", async () => {
   const html = renderToStaticMarkup(createElement(QuickChatHistory, {
     turns: [{ submissionId: "test", input: { text: question }, response }], pending: false, transcriptRef: null, onCheck: () => {},
   }));
-  assert.ok(html.indexOf("前往對話評估") < html.indexOf("門票再匯款"));
+  assert.ok(html.indexOf("前往對話截圖") < html.indexOf("門票再匯款"));
 });
 
 for (const [text, expected] of [
@@ -272,7 +272,7 @@ test("pressure to unfreeze an account does not get a social lookup button just b
   assert.equal(response.suggestedActions.join(","), "dialogue");
   const html = renderToStaticMarkup(createElement(QuickChatReply, { response, onCheck: () => {} }));
   assert.equal(html.includes("前往帳號查證"), false);
-  assert.ok(html.includes("前往對話評估"));
+  assert.ok(html.includes("前往對話截圖"));
   // The same correction applies to a previously saved mistaken button.
   response.chatSegments[0].actions = ["account", "dialogue"];
   const savedHtml = renderToStaticMarkup(createElement(QuickChatReply, { response, onCheck: () => {} }));

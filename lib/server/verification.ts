@@ -204,10 +204,10 @@ export async function processSubmission(input: Submission, priorTurns: PriorChat
         const caseIds = result.dialogueAssessment?.caseIds ?? []
         response.cases = selectedCaseCards(relatedCases, caseIds)
       } catch {
-        results.dialogue = { status: "failed", summary: "對話評估暫時無法完成，請稍後重試。" }
+        results.dialogue = { status: "failed", summary: "對話截圖暫時無法完成，請稍後重試。" }
       }
     } else {
-      results.dialogue = { status: "failed", summary: "對話評估尚未設定 AI，請設定後再試。" }
+      results.dialogue = { status: "failed", summary: "對話截圖尚未設定 AI，請設定後再試。" }
     }
   }
 

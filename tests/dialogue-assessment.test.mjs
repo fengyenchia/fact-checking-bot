@@ -230,7 +230,7 @@ for (const level of ["high", "potential", "insufficient"]) {
     const html = renderToStaticMarkup(createElement(DialogueCheckResult, { turn: { response }, onCheck: () => {} }));
     assert.ok(html.includes(widgetTypes.dialogueRiskLabels[level]));
     assert.ok(html.includes("前往通報"));
-    for (const label of ["帳號查證", "對話評估", "快速對話"]) {
+    for (const label of ["帳號查證", "對話截圖", "快速對話"]) {
       assert.equal(html.includes(`>${label}<`), level === "insufficient");
     }
     assert.equal(html.includes("利用以下機制再次查證"), level === "insufficient");

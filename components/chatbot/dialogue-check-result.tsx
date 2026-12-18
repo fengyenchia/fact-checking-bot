@@ -12,7 +12,7 @@ export function DialogueCheckResult({ turn, onCheck }: { turn: WidgetTurn; onChe
   const assessment = result.dialogueAssessment;
   if (!assessment) {
     return (
-      <section aria-label="對話評估結果" className="mx-auto w-full max-w-96 space-y-3 px-5 pt-10 pb-3 text-center">
+      <section aria-label="對話截圖結果" className="mx-auto w-full max-w-96 space-y-3 px-5 pt-10 pb-3 text-center">
         <h2 className="text-widget-title">請重新評估</h2>
         <p role="status" className="text-widget-body">這是先前的評估紀錄，請重新選取訊息，以目前內容進行 AI 評估。</p>
       </section>
@@ -23,7 +23,7 @@ export function DialogueCheckResult({ turn, onCheck }: { turn: WidgetTurn; onChe
   const highlights = result.highlights?.length ? result.highlights : [result.summary];
 
   return (
-    <section aria-label="對話評估結果" className="mx-auto w-full max-w-96 space-y-3 px-5 pt-10 pb-3 sm:pt-8">
+    <section aria-label="對話截圖結果" className="mx-auto w-full max-w-96 space-y-3 px-5 pt-10 pb-3 sm:pt-8">
       <div role="status" className="space-y-1.5 text-center">
         <p className="text-widget-body">此對話</p>
         <h2 className="text-widget-warning">

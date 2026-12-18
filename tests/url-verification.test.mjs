@@ -203,7 +203,7 @@ for (const [url, label, showReport] of [
     assert.equal(html.includes("完整主機"), false);
     assert.equal(html.includes("星之助已查核完畢"), true);
     assert.equal(html.includes("帳號查證"), label === "無法確定");
-    assert.equal(html.includes("對話評估"), label === "無法確定");
+    assert.equal(html.includes("對話截圖"), label === "無法確定");
     assert.equal(html.includes("快速對話"), label === "無法確定");
     assert.equal(html.includes(">前往通報<"), showReport || label === "無法確定");
     assert.equal(html.includes(widgetTypes.digiatReportUrl), showReport || label === "無法確定");

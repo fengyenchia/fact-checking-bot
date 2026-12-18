@@ -443,7 +443,7 @@ export function ChatbotWidget({
             tabIndex={-1}
             className="text-widget-title mb-2 outline-none"
           >
-            對話評估
+            對話截圖
           </h2>
           <div className="grid grid-cols-2 gap-2">
             <button
