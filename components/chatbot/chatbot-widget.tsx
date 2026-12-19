@@ -311,6 +311,7 @@ export function ChatbotWidget({
     setOpen(nextOpen);
     if (nextOpen) {
       setActiveKind(null);
+      setCaseSearchHasResult(false);
       const seenGuide = window.localStorage.getItem("widget-guide-seen");
       setShowInstructions(!seenGuide);
       setDetailResultId(null);
@@ -331,6 +332,7 @@ export function ChatbotWidget({
   }
 
   function openRelatedCheck(kind: CheckKind) {
+    setCaseSearchHasResult(false);
     if (kind === "dialogue") beginDialogueSelection();
     else {
       if (kind === "url") setUrl(prefilledInputs?.url ?? "");
@@ -774,9 +776,12 @@ export function ChatbotWidget({
                     onClick={() => {
                       setDetailResultId(null);
                       setActiveKind(null);
+                      setCaseSearchHasResult(false);
                     }}
                   >
-                    {showingDetailResult || showingChatHistory ? (
+                    {showingDetailResult ||
+                    showingChatHistory ||
+                    (activeKind === "chat" && caseSearchHasResult) ? (
                       <IconHomeFilled aria-hidden size={23} />
                     ) : (
                       <IconChevronLeft aria-hidden size={23} stroke={2.3} />
