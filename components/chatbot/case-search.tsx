@@ -26,8 +26,8 @@ const groups = [
     title: "交易商品",
     items: ["偶像明星周邊交易", "演唱會／運動賽事票券交易"],
   },
-  { title: "物流平台", items: ["7-11 賣貨便", "全家好賣家"] },
-  { title: "社群平台", items: ["Threads", "Instagram", "Facebook 社團"] },
+  { title: "物流平台", items: ["7-11賣貨便", "全家好賣家"] },
+  { title: "社群平台", items: ["Threads", "Instagram", "Facebook社團"] },
 ] as const;
 const hotQueries = ["芒果 賣貨便", "應援小物 假客服"];
 
@@ -354,7 +354,7 @@ export function CaseSearch({
                         {group.items.map((item) => (
                           <label
                             key={item}
-                            className="mb-1 flex items-start gap-1 text-widget-note"
+                            className="pl-px mb-1 flex items-start gap-1 text-widget-note"
                           >
                             <input
                               type="checkbox"
@@ -371,7 +371,7 @@ export function CaseSearch({
                             {item}
                           </label>
                         ))}
-                        <label className="flex items-center gap-1 text-widget-note">
+                        <label className="pl-px flex items-center gap-1 text-widget-note">
                           <input
                             type="checkbox"
                             className="size-4 shrink-0 accent-black"
