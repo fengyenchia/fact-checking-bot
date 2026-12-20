@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import {
   IconChevronLeft,
   IconHomeFilled,
+  IconInfoCircle,
   IconX,
 } from "@tabler/icons-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -223,10 +224,10 @@ export function ChatbotWidget({
     : "menu";
   const coverSpacing =
     activeKind === null
-      ? "max-h-[30cqh] w-auto shrink-0 object-contain pt-4 [@media(max-height:32rem)]:max-h-[18cqh] [@media(max-height:32rem)]:pt-0"
+      ? "max-h-[30cqh] w-auto max-w-[min(82vw,16rem)] shrink-0 object-contain pt-2 [@media(max-height:32rem)]:max-h-[20cqh] [@media(max-height:32rem)]:pt-0"
       : activeKind === "dialogue"
-        ? "shrink-0"
-        : "my-auto shrink-0";
+        ? "max-h-[23cqh] max-w-[min(72vw,13rem)] shrink-0 object-contain"
+        : "my-auto max-h-[23cqh] max-w-[min(72vw,13rem)] shrink-0 object-contain";
   const coverImage = (
     <Image
       src={
@@ -451,7 +452,7 @@ export function ChatbotWidget({
             className="widget-font fixed inset-x-0 bottom-(--widget-viewport-bottom) z-50 flex h-[min(42rem,86dvh,var(--widget-viewport-height))] flex-col @container/size outline-none transition-opacity duration-150 data-ending-style:opacity-0 data-ending-style:pointer-events-none motion-reduce:transition-none sm:inset-x-auto sm:right-4 sm:bottom-[max(var(--widget-viewport-bottom),calc(11rem+env(safe-area-inset-bottom)))] sm:h-[min(39rem,calc(100dvh-12rem),var(--widget-viewport-height))] sm:w-105 [@media(max-height:32rem)]:bottom-(--widget-viewport-bottom) [@media(max-height:32rem)]:h-[min(100dvh,var(--widget-viewport-height))]"
           >
             <motion.div
-              className="flex h-full min-h-0 flex-col overflow-hidden rounded-widget border border-border bg-background text-foreground shadow-xl"
+              className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-widget border border-border bg-background text-foreground shadow-xl"
               initial={reducedMotion ? false : { y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{
@@ -459,6 +460,15 @@ export function ChatbotWidget({
                 ease: "easeOut",
               }}
             >
+              <button
+                type="button"
+                aria-label="使用說明"
+                title="使用說明"
+                className="absolute top-4 right-4 z-40 grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-black5 text-black2 transition-colors hover:bg-black4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                onClick={() => setShowInstructions(true)}
+              >
+                <IconInfoCircle aria-hidden size={18} />
+              </button>
               <AnimatePresence mode="wait" initial={false}>
                 <WidgetPageTransition
                   key={pageKey}
@@ -638,7 +648,6 @@ export function ChatbotWidget({
                     >
                       {coverImage}
                       <CheckMenu
-                          onHelp={() => setShowInstructions(true)}
                           onSelect={(kind) => {
                             if (
                               kind === "dialogue" &&
@@ -655,7 +664,7 @@ export function ChatbotWidget({
               <AnimatePresence>
                 {showInstructions && <CheckGuide key="guide" onHome={() => setShowInstructions(false)} />}
               </AnimatePresence>
-              <footer className="flex shrink-0 justify-end px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <footer className="relative z-40 flex shrink-0 justify-end px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 {activeKind ? (
                   <button
                     type="button"

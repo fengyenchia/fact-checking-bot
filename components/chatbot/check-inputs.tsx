@@ -11,27 +11,24 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { checkLabels, type CheckKind, type WidgetInput } from "./types";
 
-const checkOrder = ["url", "dialogue", "account"] as const;
+const checkOrder = ["url", "dialogue", "account", "case"] as const;
 const checkIcons = {
   url: IconLink,
   dialogue: IconScreenshot,
   account: IconUserCircle,
+  case: IconFileSearch,
 };
 const actionFocus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const fieldStyle =
   "w-full rounded-widget border border-input bg-background px-4 py-2.5 text-widget-body placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring";
-const menuLink = `flex w-fit cursor-pointer items-center gap-1 rounded-widget text-widget-note underline underline-offset-4 active:bg-yellow3 active:text-black ${actionFocus}`;
-
 export function CheckMenu({
   onSelect,
-  onHelp,
 }: {
   onSelect: (kind: CheckKind) => void;
-  onHelp: () => void;
 }) {
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-80 flex-1 flex-col gap-8 px-5 pt-6 text-center">
+    <div className="mx-auto flex min-h-0 w-full max-w-80 flex-1 flex-col gap-3 px-5 pt-6 text-center">
       <div
         role="region"
         aria-label="查證功能選單"
@@ -45,7 +42,7 @@ export function CheckMenu({
               <button
                 key={kind}
                 type="button"
-                className={`flex btn btn-yellow min-h-11 gap-1.5 px-2 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`}
+                className={`${kind === "case" ? "btn btn-outline-black" : "btn btn-yellow"} flex min-h-11 gap-1.5 px-2 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`}
                 onClick={() => onSelect(kind)}
               >
                 <Icon aria-hidden className="size-4.5 shrink-0" />
@@ -55,28 +52,12 @@ export function CheckMenu({
                     ? "這段對話有問題嗎？"
                     : checkLabels[kind] === "帳號查證"
                       ? "這個帳號可信嗎？"
-                      : checkLabels[kind]}
+                      : checkLabels[kind] === "相關案例"
+                        ? "有類似案例嗎？"
+                        : checkLabels[kind]}
               </button>
             );
           })}
-        </div>
-        <div className="mx-auto flex w-full items-center justify-center gap-5">
-          <button
-            type="button"
-            className={`${menuLink} min-h-11`}
-            onClick={() => onSelect("case")}
-          >
-            <IconFileSearch aria-hidden size={15} />
-            搜尋類似案例
-          </button>
-          <button
-            type="button"
-            className={`${menuLink} min-h-11`}
-            onClick={onHelp}
-          >
-            <IconInfoCircle aria-hidden size={15} />
-            使用說明
-          </button>
         </div>
       </div>
     </div>
