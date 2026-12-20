@@ -44,11 +44,9 @@ function harness({ reportLookup = reportedUrls.findReportedDomain, ai = false, d
     "@/data/scenarios/ticket": scenario,
     "@/lib/widget-url": widgetUrl,
     "@/lib/account-check-copy": accountCopy,
-    "@/lib/quick-chat-actions": {},
     "./database": { getDatabase: () => ai && database ? (() => []) : null },
     "./dialogue-assessment": {},
     "./case-selection": caseSelection,
-    "./quick-chat": {},
     "./url-analysis": urlAnalysis,
     "./official-hosts": {
       findOfficialHost: (host) => { queries.push("official"); return officialHosts.findOfficialHost(host); },
@@ -204,7 +202,7 @@ for (const [url, label, showReport] of [
     assert.equal(html.includes("星之助已查核完畢"), true);
     assert.equal(html.includes("帳號查證"), label === "無法確定");
     assert.equal(html.includes("對話截圖"), label === "無法確定");
-    assert.equal(html.includes("快速對話"), label === "無法確定");
+    assert.equal(html.includes("相關案例"), label === "無法確定");
     assert.equal(html.includes(">前往通報<"), showReport || label === "無法確定");
     assert.equal(html.includes(widgetTypes.digiatReportUrl), showReport || label === "無法確定");
   });
@@ -216,7 +214,6 @@ test("fixed branches use no AI call and no extra explanation", async () => {
     const response = await app.submit(url);
     assert.equal(app.analyses.length, 0);
     assert.equal(app.explanations.length, 0);
-    assert.equal(response.explanation, null);
     assert.equal(response.aiStatus, "local");
   }
 });

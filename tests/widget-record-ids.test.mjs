@@ -70,7 +70,7 @@ function harness({ connected = true } = {}) {
       },
       async processSubmission() {
         processCount++;
-        return { results: {}, explanation: null, cases: [] };
+        return { results: {}, cases: [] };
       },
     },
   }, { TextDecoder });
@@ -130,7 +130,7 @@ test("a retry of a saved legacy request still reads its original record", async 
   };
   app.records.set(`${input.sessionId}/${input.submissionId}`, {
     request: input,
-    response: { results: {}, explanation: null, cases: [] },
+    response: { results: {}, cases: [] },
   });
   const retried = await app.submit(input);
   assert.deepEqual(retried.recordIds, { sessionId: input.sessionId, submissionId: input.submissionId });

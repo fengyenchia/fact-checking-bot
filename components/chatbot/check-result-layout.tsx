@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { ReportLinkDialog } from "./report-link-dialog";
 
-export type FollowUpCheck = "account" | "dialogue" | "chat";
+export type FollowUpCheck = "account" | "dialogue" | "case";
 
 const actionFocus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const alternatives: { kind: FollowUpCheck; label: string }[] = [
   { kind: "account", label: "帳號查證" },
   { kind: "dialogue", label: "對話截圖" },
-  { kind: "chat", label: "相關案例" },
+  { kind: "case", label: "相關案例" },
 ];
 
 export function CheckResultLayout({ subject, title, advice, children }: {

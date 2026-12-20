@@ -2,17 +2,15 @@ import "server-only"
 
 import { domainToUnicode } from "node:url"
 import { parse } from "tldts"
-import { quickChatUnavailableMessage, unknownUrlFallback, urlResultLabel, type WidgetResponse, type CheckResult as Result } from "@/components/chatbot/types"
+import { unknownUrlFallback, type WidgetResponse, type CheckResult as Result } from "@/components/chatbot/types"
 import { openingMessages, scenarioVersion, ticketLinkMessage, ticketQuestions, ticketReminderMessage, ticketReplyMessage, ticketSellerId } from "@/data/scenarios/ticket"
 import { parseWidgetUrl } from "@/lib/widget-url"
 import { accountCheckCopy } from "@/lib/account-check-copy"
-import { quickChatDisplaySegments } from "@/lib/quick-chat-actions"
 import { getDatabase } from "./database"
 import { selectedCaseCards, type RelatedCase, type RetrievalStatus } from "./case-selection"
 import { assessDialogue } from "./dialogue-assessment"
 import { findOfficialHost, findReferencedService } from "./official-hosts"
 import { hasOpenAi } from "./openai"
-import { replyToChat } from "./quick-chat"
 import { findReportedDomain } from "./reported-urls"
 import { findCases } from "./retrieval"
 import { analyzeUnknownUrl } from "./url-analysis"
@@ -34,7 +32,6 @@ export function validateSubmission(raw: unknown) {
   if (!validRequestKey(submissionKey) || !validRequestKey(sessionKey)) throw new Error("測試場次或提交編號不符")
   if (data.scriptVersion !== scenarioVersion) throw new Error("劇本已更新，請重整頁面後再查證")
 
-  const text = optionalText(data.text, 1_000)
   const url = optionalText(data.url, 1_000)
   const accountId = optionalText(data.accountId, 100)
   const ids: unknown = data.messageIds ?? []
@@ -53,13 +50,12 @@ export function validateSubmission(raw: unknown) {
     ...reminderRounds.sort((a, b) => a - b).map(ticketReminderMessage),
   ].map(({ id, text }) => ({ id, text }))
   const messageIds = selectedMessages.map(({ id }) => id)
-  if (!text && !url && !accountId && !messageIds.length) throw new Error("請至少填寫一項查證內容")
+  if (!url && !accountId && !messageIds.length) throw new Error("請至少填寫一項查證內容")
 
-  return { submissionKey, sessionKey, usesLegacyKeys, scriptVersion: scenarioVersion, text, url, accountId, messageIds, selectedMessages }
+  return { submissionKey, sessionKey, usesLegacyKeys, scriptVersion: scenarioVersion, url, accountId, messageIds, selectedMessages }
 }
 
 type Submission = ReturnType<typeof validateSubmission>
-export type PriorChatTurn = { question: string; answer: string | null }
 
 function validRequestKey(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9_-]{12,80}$/.test(value)
@@ -156,9 +152,8 @@ async function checkAccount(accountId: string): Promise<Result> {
   }
 }
 
-export async function processSubmission(input: Submission, priorTurns: PriorChatTurn[] = []): Promise<WidgetResponse> {
+export async function processSubmission(input: Submission): Promise<WidgetResponse> {
   const results: WidgetResponse["results"] = {}
-  const configuredAi = Boolean(getDatabase() && hasOpenAi())
   if (input.url) results.url = await checkUrl(input.url)
   if (input.accountId) {
     try {
@@ -172,7 +167,6 @@ export async function processSubmission(input: Submission, priorTurns: PriorChat
   const response: WidgetResponse = {
     results,
     cases: [],
-    explanation: null,
     aiStatus: "local",
   }
 
@@ -211,40 +205,6 @@ export async function processSubmission(input: Submission, priorTurns: PriorChat
     }
   }
 
-  // Dialogue assessment already generated its own conclusion, evidence and next step.
-  if (!input.text && !input.url && !input.accountId) return response
-
-  if (input.text) {
-    response.cases = []
-    response.aiStatus = configuredAi ? "unavailable" : "local"
-    if (!configuredAi) {
-      response.explanation = "可描述對方要求你做什麼，以及使用的交易平台。"
-      response.chatSegments = quickChatDisplaySegments([{ text: response.explanation, action: null }], input.text)
-      response.suggestedActions = response.chatSegments.flatMap(({ actions }) => actions ?? [])
-      results.chat = { status: "completed", summary: "已提供本機預覽建議。" }
-      return response
-    }
-
-    const queryText = [input.text, ...priorTurns.map(({ question }) => question)].join("\n")
-    const { relatedCases, retrievalStatus } = await retrieveCandidates(queryText, input.text)
-    try {
-      const reply = await replyToChat({
-        text: input.text, priorConversation: priorTurns, relatedCases, retrievalStatus,
-        results: Object.fromEntries(Object.entries(results).map(([field, result]) =>
-          [field, { status: result.status, summary: result.summary, label: field === "url" ? urlResultLabel(result) : undefined }])),
-      })
-      response.explanation = reply.answer
-      response.chatSegments = reply.segments
-      response.suggestedActions = reply.suggestedActions
-      response.cases = selectedCaseCards(relatedCases, reply.caseIds)
-      response.aiStatus = "completed"
-      results.chat = { status: "completed", summary: "已完成回覆與案例篩選。", caseSelection: { caseIds: reply.caseIds, retrievalStatus } }
-    } catch {
-      results.chat = { status: "failed", summary: quickChatUnavailableMessage }
-    }
-    return response
-  }
-
   return response
 }
 
@@ -254,7 +214,7 @@ async function retrieveCandidates(query: string, productContext = query): Promis
       const relatedCases = await findCases(query, /門票|演唱會|購票|售票/.test(productContext) ? "門票" : null)
       return { relatedCases, retrievalStatus: "completed" }
     } catch {
-      // Both features can still answer from submitted content when retrieval is unavailable.
+      // Dialogue assessment can still use its selected messages when retrieval is unavailable.
     }
   }
   return { relatedCases: [], retrievalStatus: "unavailable" }

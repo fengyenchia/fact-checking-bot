@@ -1,5 +1,5 @@
 import type { Submission, SubmissionSession } from "@/lib/admin/data"
-import { checkLabels, dialogueRiskLabels, quickChatFailureSummary, urlResultLabel, type CheckKind } from "@/components/chatbot/types"
+import { checkLabels, dialogueRiskLabels, urlResultLabel, type CheckKind } from "@/components/chatbot/types"
 import { DocumentLink } from "./document-link"
 
 const timeFormatter = new Intl.DateTimeFormat("zh-TW", {
@@ -36,7 +36,8 @@ function SubmissionRecord({ record }: { record: Submission }) {
     selectedMessages.length > 0 && checkLabels.dialogue,
     request.url && checkLabels.url,
     request.accountId && checkLabels.account,
-    request.text && checkLabels.chat,
+    request.caseQuery && checkLabels.case,
+    request.text && "快速對話",
   ].filter(Boolean).join("、")
 
   return (
@@ -50,6 +51,7 @@ function SubmissionRecord({ record }: { record: Submission }) {
         <div className="grid gap-6 md:grid-cols-2">
           <section className="min-w-0 space-y-2">
             <h4 className="font-semibold">受測者輸入</h4>
+            {request.caseQuery && <p className="break-all">搜尋關鍵字：{request.caseQuery}</p>}
             {request.text && <p className="break-all whitespace-pre-wrap">文字：{request.text}</p>}
             {request.url && <p className="break-all">網址：{request.url}</p>}
             {request.accountId && <p className="break-all">帳號：{request.accountId}</p>}
@@ -70,10 +72,10 @@ function SubmissionRecord({ record }: { record: Submission }) {
             {results.map(([kind, result]) => (
               <div key={kind} className="space-y-2 break-all">
                 <p>
-                  <span className="font-medium">{Object.hasOwn(checkLabels, kind) ? checkLabels[kind as CheckKind] : kind}：</span>
+                  <span className="font-medium">{kind === "chat" ? "快速對話" : Object.hasOwn(checkLabels, kind) ? checkLabels[kind as CheckKind] : kind}：</span>
                   {kind === "url" && <>{urlResultLabel(result)} · </>}
                   {result.dialogueAssessment && <>{dialogueRiskLabels[result.dialogueAssessment.riskLevel]} · </>}
-                  {kind === "chat" && result.status === "failed" ? quickChatFailureSummary(result.summary) : result.summary}
+                  {result.summary}
                   {result.status === "failed" && "（可重試）"}
                   {result.sourceUrl && <> · <DocumentLink href={result.sourceUrl}>查證來源</DocumentLink></>}
                 </p>
@@ -99,11 +101,15 @@ function SubmissionRecord({ record }: { record: Submission }) {
               </div>
             ))}
             {response?.chatSegments?.length ? (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {response.chatSegments.map((segment, index) => (
                   <div key={index} className="space-y-1">
                     <p className="break-all whitespace-pre-wrap">{segment.text}</p>
-                    {!!(segment.actions?.length || segment.action) && <p className="text-xs text-muted-foreground">按鈕：{(segment.actions ?? (segment.action ? [segment.action] : [])).map((action) => action === "report" ? "前往通報" : `前往${checkLabels[action]}`).join("、")}</p>}
+                    {!!(segment.actions?.length || segment.action) && (
+                      <p className="text-xs text-muted-foreground">
+                        按鈕：{(segment.actions ?? (segment.action ? [segment.action] : [])).map((action) => action === "report" ? "前往通報" : `前往${checkLabels[action as CheckKind] ?? action}`).join("、")}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

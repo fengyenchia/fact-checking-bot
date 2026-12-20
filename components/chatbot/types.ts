@@ -6,29 +6,18 @@ export const checkLabels = {
   url: "連結查證",
   dialogue: "對話截圖",
   account: "帳號查證",
-  chat: "相關案例",
+  case: "相關案例",
 } as const;
-
-export const quickChatUnavailableMessage = `${checkLabels.chat}暫時無法回覆，請稍後重試。`;
-
-export function quickChatFailureSummary(summary: string) {
-  // Older submissions store the previous feature name in the fixed failure message.
-  return summary === "小客服暫時無法回覆，請稍後重試。" ? quickChatUnavailableMessage : summary;
-}
 
 export const checkImageUrls = {
   url: "/pictures/covers/url.png",
   dialogue: "/pictures/covers/dialogue.png",
   account: "/pictures/covers/account.png",
-  chat: "/pictures/covers/chat.png",
+  case: "/pictures/covers/case.png",
 } as const;
 
 export type CheckKind = keyof typeof checkLabels;
-export const quickChatTools = ["url", "account", "dialogue"] as const;
-export type SuggestedCheck = typeof quickChatTools[number];
-// report is retained only to read previously saved replies.
-export type ChatAction = SuggestedCheck | "report";
-export type ChatReplySegment = { text: string; action: ChatAction | null; actions?: SuggestedCheck[] };
+export type SubmissionKind = Exclude<CheckKind, "case">;
 export type DialogueRiskLevel = "high" | "potential" | "insufficient";
 export const dialogueRiskLabels: Record<DialogueRiskLevel, string> = {
   high: "極高風險",
@@ -76,7 +65,6 @@ export const unknownUrlFallback = {
 } as const;
 
 export type WidgetInput = {
-  text?: string;
   messageIds?: string[];
   url?: string;
   accountId?: string;
@@ -84,9 +72,6 @@ export type WidgetInput = {
 
 export type WidgetResponse = {
   results: Partial<Record<CheckKind, CheckResult>>;
-  explanation: string | null;
-  suggestedActions?: ChatAction[];
-  chatSegments?: ChatReplySegment[];
   cases: CaseCardData[];
   aiStatus?: "completed" | "unavailable" | "local";
   recordIds?: { sessionId: string; submissionId: string };

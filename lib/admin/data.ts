@@ -2,7 +2,7 @@ import "server-only"
 
 import { randomUUID } from "node:crypto"
 import { NeonDbError } from "@neondatabase/serverless"
-import type { ChatReplySegment, CheckResult } from "@/components/chatbot/types"
+import type { CheckResult } from "@/components/chatbot/types"
 import { getDatabase } from "@/lib/server/database"
 import { caseEmbeddingText, embedText, generateCaseMetadata, hasOpenAi } from "@/lib/server/openai"
 import { InvalidAdminInput, parseCaseSourceCity, parseCaseSourceDate, parseSourceUrl, readValue } from "./form-values"
@@ -31,14 +31,15 @@ export type Submission = {
     selectedMessages?: { id: string; text: string }[]
     url?: string
     accountId?: string
+    caseQuery?: string
     text?: string
   }
   response: {
     results?: Record<string, CheckResult>
-    explanation?: string | null
-    chatSegments?: ChatReplySegment[]
     aiStatus?: string
     cases?: { id: string; title: string; summary: string; sourceName: string; sourceUrl: string }[]
+    explanation?: string | null
+    chatSegments?: { text: string; action?: string | null; actions?: string[] }[]
   } | null
 }
 

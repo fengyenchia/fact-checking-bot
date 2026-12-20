@@ -23,11 +23,11 @@ import { AccountCheckResult } from "./account-check-result";
 import { CaseSearch } from "./case-search";
 import { CheckGuide, CheckInput, CheckMenu } from "./check-inputs";
 import { DialogueCheckResult } from "./dialogue-check-result";
-import { QuickChatHistory } from "./quick-chat";
 import {
   checkLabels,
   checkImageUrls,
   type CheckKind,
+  type SubmissionKind,
   type WidgetInput,
   type WidgetResponse,
   type WidgetTurn,
@@ -58,16 +58,13 @@ const panelAction = `btn btn-black size-11 p-0 ${actionFocus}`;
 const checkBody =
   "flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain";
 const checkIntroSpacing = "gap-5 pt-5";
-const checkPrompts: Record<Exclude<CheckKind, "dialogue">, string> = {
+const checkPrompts: Record<Exclude<SubmissionKind, "dialogue">, string> = {
   url: "對方傳來可疑連結嗎？\n先別點開！馬上幫你檢查看看 (*_*)",
   account: "懷疑對方是可疑帳號？\n開始對話前先幫你檢查看看 (*_*)",
-  chat: "不確定怎麼開始查證？\n放輕鬆，直接跟我們說說吧～",
 };
 
-function turnMatchesKind({ input }: WidgetTurn, kind: CheckKind) {
+function turnMatchesKind({ input }: WidgetTurn, kind: SubmissionKind) {
   switch (kind) {
-    case "chat":
-      return Boolean(input.text);
     case "url":
       return Boolean(input.url);
     case "account":
@@ -104,11 +101,10 @@ export function ChatbotWidget({
   const [caseSearchHasResult, setCaseSearchHasResult] = useState(false);
   const [overlayContainer, setOverlayContainer] = useState<HTMLDivElement | null>(null);
   const [showInstructions, setShowInstructions] = useState(false);
-  const [text, setText] = useState("");
   const [url, setUrl] = useState("");
   const [accountId, setAccountId] = useState("");
   const [turns, setTurns] = useState<WidgetTurn[]>(() => loadTurns(sessionKey));
-  const [pendingKind, setPendingKind] = useState<CheckKind | null>(null);
+  const [pendingKind, setPendingKind] = useState<SubmissionKind | null>(null);
   const [errors, setErrors] = useState<Partial<Record<CheckKind, string>>>({});
   const [invalidUrl, setInvalidUrl] = useState(false);
   const [detailResultId, setDetailResultId] = useState<string | null>(null);
@@ -125,7 +121,7 @@ export function ChatbotWidget({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const reducedMotion = useReducedMotion();
   const detailResult =
-    activeKind && activeKind !== "chat" && detailResultId
+    activeKind && activeKind !== "case" && detailResultId
       ? turns.find(
           (turn) =>
             turn.submissionId === detailResultId &&
@@ -135,12 +131,7 @@ export function ChatbotWidget({
   const showingDetailResult = Boolean(detailResult);
 
   useEffect(() => {
-    const images = [
-      "/pictures/covers/home.png",
-      ...Object.values(checkImageUrls),
-      "/pictures/ui/loading.png",
-      "/pictures/ui/customer_service_avatar.png",
-    ];
+    const images = ["/pictures/covers/home.png", ...Object.values(checkImageUrls), "/pictures/ui/loading.png"];
     for (const src of images) preload(src, { as: "image" });
   }, []);
 
@@ -162,26 +153,6 @@ export function ChatbotWidget({
       panel.scrollTop = 0;
       return;
     }
-    if (activeKind === "chat") {
-      const chatTurns = panel.querySelectorAll<HTMLElement>("[data-chat-turn]");
-      const latestTurn = chatTurns.item(chatTurns.length - 1);
-      if (latestTurn) {
-        if (pendingKind === "chat") return;
-        const padding =
-          Number.parseFloat(window.getComputedStyle(panel).paddingTop) || 0;
-        panel.scrollTop =
-          chatTurns.length === 1
-            ? 0
-            : Math.max(
-                0,
-                panel.scrollTop +
-                  latestTurn.getBoundingClientRect().top -
-                  panel.getBoundingClientRect().top -
-                  padding,
-              );
-        return;
-      }
-    }
     panel.scrollTop = panel.scrollHeight;
   }, [open, activeKind, pendingKind, showingDetailResult]);
 
@@ -197,21 +168,6 @@ export function ChatbotWidget({
     syncTranscriptPosition();
     headingRef.current?.focus({ preventScroll: true });
   }, [open, dialogueSelecting, syncTranscriptPosition]);
-
-  useLayoutEffect(() => {
-    const panel = transcript.current;
-    const field = document.activeElement;
-    if (
-      open &&
-      activeKind === "chat" &&
-      text &&
-      panel &&
-      field instanceof HTMLTextAreaElement &&
-      panel.contains(field)
-    ) {
-      panel.scrollTop = panel.scrollHeight;
-    }
-  }, [open, activeKind, text]);
 
   useEffect(() => {
     if (dialogueSelecting)
@@ -251,32 +207,24 @@ export function ChatbotWidget({
   const selectedMessages = messages.filter(({ id }) =>
     selectedMessageIds.includes(id),
   );
-  const drafts: Record<CheckKind, WidgetInput> = {
-    chat: { text },
+  const drafts: Record<SubmissionKind, WidgetInput> = {
     url: { url },
     account: { accountId },
     dialogue: { messageIds: selectedMessages.map(({ id }) => id) },
   };
-  const values = { chat: text, url, account: accountId };
-  const setters = { chat: setText, url: setUrl, account: setAccountId };
-  const activeTurns = activeKind
-    ? turns.filter((turn) => turnMatchesKind(turn, activeKind))
-    : [];
   const pending = activeKind !== null && pendingKind === activeKind;
   const accountLoading = pending && activeKind === "account";
   const showCheckSpinner = accountLoading || (pending && activeKind === "url");
   const accountLoadingButtonStyle = accountLoading
     ? "disabled:opacity-100"
     : "";
-  const showingChatHistory = activeKind === "chat" && activeTurns.length > 0;
   const pageKey = activeKind
-    ? `${activeKind}:${detailResult ? detailResult.submissionId : showingChatHistory ? "history" : "input"}`
+    ? `${activeKind}:${detailResult ? detailResult.submissionId : "input"}`
     : "menu";
-  const showChatIntro = activeKind === "chat";
   const coverSpacing =
     activeKind === null
       ? "max-h-[30cqh] w-auto shrink-0 object-contain pt-4 [@media(max-height:32rem)]:max-h-[18cqh] [@media(max-height:32rem)]:pt-0"
-      : showChatIntro || activeKind === "dialogue"
+      : activeKind === "dialogue"
         ? "shrink-0"
         : "my-auto shrink-0";
   const coverImage = (
@@ -299,12 +247,14 @@ export function ChatbotWidget({
   const hasInput =
     activeKind === "dialogue"
       ? selectedMessages.length > 0
-      : activeKind !== null && Boolean(values[activeKind].trim());
+      : activeKind !== null && activeKind !== "case" &&
+        Boolean(drafts[activeKind].url?.trim() || drafts[activeKind].accountId?.trim());
   const error = activeKind && errors[activeKind];
 
-  function resetInput(kind: CheckKind) {
+  function resetInput(kind: SubmissionKind) {
     if (kind === "dialogue") onSelectedMessageIdsChange([]);
-    else setters[kind]("");
+    else if (kind === "url") setUrl("");
+    else setAccountId("");
   }
 
   function handleOpenChange(nextOpen: boolean) {
@@ -344,11 +294,10 @@ export function ChatbotWidget({
     }
   }
 
-  async function submit(kind: CheckKind) {
-    const filled =
-      kind === "dialogue"
-        ? selectedMessages.length > 0
-        : Boolean(values[kind].trim());
+  async function submit(kind: SubmissionKind) {
+    const filled = kind === "dialogue"
+      ? selectedMessages.length > 0
+      : Boolean(kind === "url" ? url.trim() : accountId.trim());
     if (!filled || requestInProgress.current) return;
     if (kind === "url" && !parseWidgetUrl(url)) {
       if (invalidUrl && transcript.current) {
@@ -358,8 +307,7 @@ export function ChatbotWidget({
       setErrors((current) => ({ ...current, url: undefined }));
       return;
     }
-    const inputs: Record<CheckKind, WidgetInput> = {
-      chat: { text: text.trim() },
+    const inputs: Record<SubmissionKind, WidgetInput> = {
       url: { url: url.trim() },
       account: { accountId: accountId.trim() },
       dialogue: drafts.dialogue,
@@ -411,8 +359,8 @@ export function ChatbotWidget({
       const result = body.results[kind];
       if (result?.status === "completed") {
         resetInput(kind);
-        if (kind !== "chat") setDetailResultId(submissionId);
-      } else if (kind !== "chat") {
+        setDetailResultId(submissionId);
+      } else {
         setErrors((current) => ({
           ...current,
           [kind]: result?.summary ?? "查證暫時無法完成，請再試一次。",
@@ -520,7 +468,7 @@ export function ChatbotWidget({
                   <header
                     className={
                       showingDetailResult ||
-                      (activeKind === "chat" && caseSearchHasResult)
+                      (activeKind === "case" && caseSearchHasResult)
                         ? "sr-only"
                         : "shrink-0 px-3 pt-12 text-center sm:px-5 sm:pt-7 [@media(max-height:32rem)]:pt-3"
                     }
@@ -535,8 +483,10 @@ export function ChatbotWidget({
                         : "星之助在線打詐"}
                     </Dialog.Title>
                   </header>
-                  {activeKind === "chat" ? (
+                  {activeKind === "case" ? (
                     <CaseSearch
+                      sessionKey={sessionKey}
+                      scriptVersion={scriptVersion}
                       overlayContainer={overlayContainer}
                       onResultChange={setCaseSearchHasResult}
                     />
@@ -599,76 +549,12 @@ export function ChatbotWidget({
                         )}
                       </div>
                     </div>
-                  ) : showingChatHistory ? (
-                    <div className="mx-auto flex min-h-0 w-full max-w-96 flex-1 flex-col gap-3 px-5 pt-5">
-                      <QuickChatHistory
-                        turns={activeTurns}
-                        pending={pending}
-                        transcriptRef={transcript}
-                        onCheck={openRelatedCheck}
-                      />
-                      <form
-                        className="shrink-0 space-y-2"
-                        onSubmit={(event) => {
-                          event.preventDefault();
-                          void submit("chat");
-                        }}
-                      >
-                        {error && (
-                          <p
-                            role="alert"
-                            className="text-widget-note text-orange"
-                          >
-                            {error}
-                          </p>
-                        )}
-                        <CheckInput
-                          kind="chat"
-                          input={drafts.chat}
-                          pending={pending}
-                          compact
-                          onChange={setText}
-                        />
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            className={`btn btn-black min-h-11 ${actionFocus}`}
-                            disabled={pending || (!hasInput && !error)}
-                            onClick={() => {
-                              resetInput("chat");
-                              setErrors((current) => ({
-                                ...current,
-                                chat: undefined,
-                              }));
-                            }}
-                          >
-                            重新輸入
-                          </button>
-                          <button
-                            type="submit"
-                            disabled={pendingKind !== null || !hasInput}
-                            className={`btn btn-yellow min-h-11 ${actionFocus}`}
-                          >
-                            確定送出
-                          </button>
-                        </div>
-                      </form>
-                    </div>
                   ) : activeKind ? (
                     <div
                       ref={transcript}
                       className={`${checkBody} ${checkIntroSpacing}`}
                     >
-                      {showChatIntro ? (
-                        <div className="my-auto flex shrink-0 flex-col gap-5 px-5">
-                          {coverImage}
-                          <p className="shrink-0 text-center text-widget-body whitespace-pre-line">
-                            {checkPrompts.chat}
-                          </p>
-                        </div>
-                      ) : (
-                        coverImage
-                      )}
+                      {coverImage}
                       <form
                         onSubmit={(event) => {
                           event.preventDefault();
@@ -676,16 +562,14 @@ export function ChatbotWidget({
                         }}
                         className="mx-auto w-full max-w-96 shrink-0 space-y-3 px-5"
                       >
-                        {!showChatIntro && (
-                          <p
-                            role={showCheckSpinner ? "status" : undefined}
-                            className="text-center text-widget-body whitespace-pre-line text-black"
-                          >
-                            {showCheckSpinner
-                              ? "努力查證中…敬請稍候"
-                              : checkPrompts[activeKind]}
-                          </p>
-                        )}
+                        <p
+                          role={showCheckSpinner ? "status" : undefined}
+                          className="text-center text-widget-body whitespace-pre-line text-black"
+                        >
+                          {showCheckSpinner
+                            ? "努力查證中…敬請稍候"
+                            : checkPrompts[activeKind as Exclude<SubmissionKind, "dialogue">]}
+                        </p>
                         {error && (
                           <p
                             role="alert"
@@ -704,8 +588,12 @@ export function ChatbotWidget({
                               : undefined
                           }
                           onChange={(value) => {
-                            if (activeKind === "url") setInvalidUrl(false);
-                            setters[activeKind](value);
+                            if (activeKind === "url") {
+                              setInvalidUrl(false);
+                              setUrl(value);
+                            } else {
+                              setAccountId(value);
+                            }
                           }}
                         />
                         <div className="grid grid-cols-2 gap-2">
@@ -780,8 +668,7 @@ export function ChatbotWidget({
                     }}
                   >
                     {showingDetailResult ||
-                    showingChatHistory ||
-                    (activeKind === "chat" && caseSearchHasResult) ? (
+                    (activeKind === "case" && caseSearchHasResult) ? (
                       <IconHomeFilled aria-hidden size={23} />
                     ) : (
                       <IconChevronLeft aria-hidden size={23} stroke={2.3} />

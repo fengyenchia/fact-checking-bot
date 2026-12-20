@@ -1,29 +1,27 @@
 import {
   IconInfoCircle,
+  IconFileSearch,
   IconLink,
   IconScreenshot,
   IconUserCircle,
-  IconMessageCircleQuestion
 } from "@tabler/icons-react";
-import { QuickChatLoading } from "./quick-chat";
 import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { checkLabels, type CheckKind, type WidgetInput } from "./types";
 
-const checkOrder = ["url", "dialogue", "account", "chat"] as const;
+const checkOrder = ["url", "dialogue", "account"] as const;
 const checkIcons = {
   url: IconLink,
   dialogue: IconScreenshot,
   account: IconUserCircle,
-  chat: IconMessageCircleQuestion,
 };
 const actionFocus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const fieldStyle =
   "w-full rounded-widget border border-input bg-background px-4 py-2.5 text-widget-body placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring";
-const menuLink = `mx-auto flex w-fit cursor-pointer items-center gap-1 rounded-widget text-widget-note underline underline-offset-4 active:bg-yellow3 active:text-black ${actionFocus}`;
+const menuLink = `flex w-fit cursor-pointer items-center gap-1 rounded-widget text-widget-note underline underline-offset-4 active:bg-yellow3 active:text-black ${actionFocus}`;
 
 export function CheckMenu({
   onSelect,
@@ -47,37 +45,39 @@ export function CheckMenu({
               <button
                 key={kind}
                 type="button"
-                className={
-                  kind == "chat"
-                    ? `flex btn btn-outline-black min-h-11 gap-1.5 px-2 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`
-                    : `flex btn btn-yellow min-h-11 gap-1.5 px-2 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`
-                    // ? `flex justify-between btn btn-outline-black min-h-11 pl-4 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`
-                    // : `flex justify-between btn btn-yellow min-h-11 pl-4 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`
-                }
+                className={`flex btn btn-yellow min-h-11 gap-1.5 px-2 text-base whitespace-nowrap min-[320px]:text-xl ${actionFocus}`}
                 onClick={() => onSelect(kind)}
               >
                 <Icon aria-hidden className="size-4.5 shrink-0" />
                 {checkLabels[kind] === "連結查證"
                   ? "這個網址安全嗎？"
                   : checkLabels[kind] === "對話截圖"
-                  ? "這段對話有問題嗎？"
-                  : checkLabels[kind] === "帳號查證"
-                  ? "這個賣家可信嗎？"
-                  : checkLabels[kind] === "相關案例"
-                  ? "我不知道該怎麼辦"
-                  : checkLabels[kind]}
+                    ? "這段對話有問題嗎？"
+                    : checkLabels[kind] === "帳號查證"
+                      ? "這個帳號可信嗎？"
+                      : checkLabels[kind]}
               </button>
             );
           })}
         </div>
-        <button
-          type="button"
-          className={`${menuLink} mt-4 mb-1 min-h-11`}
-          onClick={onHelp}
-        >
-          <IconInfoCircle aria-hidden size={15} />
-          使用說明
-        </button>
+        <div className="mx-auto flex w-full items-center justify-center gap-5">
+          <button
+            type="button"
+            className={`${menuLink} min-h-11`}
+            onClick={() => onSelect("case")}
+          >
+            <IconFileSearch aria-hidden size={15} />
+            搜尋類似案例
+          </button>
+          <button
+            type="button"
+            className={`${menuLink} min-h-11`}
+            onClick={onHelp}
+          >
+            <IconInfoCircle aria-hidden size={15} />
+            使用說明
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -87,7 +87,11 @@ export function CheckGuide({ onHome }: { onHome: () => void }) {
   const [step, setStep] = useState(0);
   const reducedMotion = useReducedMotion();
   function closeGuide() {
-    try { window.localStorage.setItem("widget-guide-seen", "1"); } catch { /* Storage may be unavailable. */ }
+    try {
+      window.localStorage.setItem("widget-guide-seen", "1");
+    } catch {
+      /* Storage may be unavailable. */
+    }
     onHome();
   }
   const pages = [
@@ -143,8 +147,8 @@ export function CheckGuide({ onHome }: { onHome: () => void }) {
       ),
     },
     {
-      image: "/pictures/covers/chat.png",
-      title: checkLabels.chat,
+      image: "/pictures/covers/case.png",
+      title: checkLabels.case,
       body: (
         <>
           輸入關鍵字如
@@ -169,7 +173,13 @@ export function CheckGuide({ onHome }: { onHome: () => void }) {
       aria-modal="true"
       aria-label="使用說明"
     >
-      <motion.div initial={reducedMotion ? false : { y: 12, scale: 0.98 }} animate={{ y: 0, scale: 1 }} transition={{ duration: 0.22 }} onClick={(event) => event.stopPropagation()} className="flex w-full max-w-80 flex-col items-center rounded-widget border border-black bg-white px-5 py-6 text-center text-black shadow-xl">
+      <motion.div
+        initial={reducedMotion ? false : { y: 12, scale: 0.98 }}
+        animate={{ y: 0, scale: 1 }}
+        transition={{ duration: 0.22 }}
+        onClick={(event) => event.stopPropagation()}
+        className="flex w-full max-w-80 flex-col items-center rounded-widget border border-black bg-white px-5 py-6 text-center text-black shadow-xl"
+      >
         <div
           className="mb-6 flex w-full gap-1"
           aria-label={`第 ${step + 1} 步，共 5 步`}
@@ -181,33 +191,54 @@ export function CheckGuide({ onHome }: { onHome: () => void }) {
             />
           ))}
         </div>
-        <AnimatePresence mode="wait" initial={false}><motion.div key={step} initial={reducedMotion ? false : { opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -14 }} transition={{ duration: 0.18 }} className="flex w-full flex-col items-center">
-        <Image
-          src={page.image}
-          alt=""
-          width={160}
-          height={130}
-          className="mb-5 h-32 w-40 object-contain"
-        />
-        <h2 className="text-widget-subtitle font-semibold">{page.title}</h2>
-        <p className="mt-2 min-h-24 text-widget-body">{page.body}</p>
-        {step === 0 && <p className="mb-3 text-sm leading-5 text-black3">{pages[0].disclosure}</p>}
-        </motion.div></AnimatePresence>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={step}
+            initial={reducedMotion ? false : { opacity: 0, x: 14 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -14 }}
+            transition={{ duration: 0.18 }}
+            className="flex w-full flex-col items-center"
+          >
+            <Image
+              src={page.image}
+              alt=""
+              width={160}
+              height={130}
+              className="mb-5 h-32 w-40 object-contain"
+            />
+            <h2 className="text-widget-subtitle font-semibold">{page.title}</h2>
+            <p className="mt-2 min-h-24 text-widget-body">{page.body}</p>
+            {step === 0 && (
+              <p className="mb-3 text-sm leading-5 text-black3">
+                {pages[0].disclosure}
+              </p>
+            )}
+          </motion.div>
+        </AnimatePresence>
         <div className="mt-3 flex w-full gap-2">
-        {step > 0 && <button type="button" className="btn btn-black min-h-11 flex-1" onClick={() => setStep(step - 1)}>{step === 1 ? "<< 上一頁" : `<< ${step-1} / 4`}</button>}
-        <button
-          type="button"
-          className="btn btn-black min-h-11 flex-1"
-          onClick={() =>
-            step === pages.length - 1 ? closeGuide() : setStep(step + 1)
-          }
-        >
-          {step === 0
-            ? "查看使用說明 >>"
-            : step === pages.length - 1
-              ? "馬上開始！"
-              : `${step + 1} / 4 >>`}
-        </button>
+          {step > 0 && (
+            <button
+              type="button"
+              className="btn btn-black min-h-11 flex-1"
+              onClick={() => setStep(step - 1)}
+            >
+              {step === 1 ? "<< 上一頁" : `<< ${step - 1} / 4`}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-black min-h-11 flex-1"
+            onClick={() =>
+              step === pages.length - 1 ? closeGuide() : setStep(step + 1)
+            }
+          >
+            {step === 0
+              ? "查看使用說明 >>"
+              : step === pages.length - 1
+                ? "馬上開始！"
+                : `${step + 1} / 4 >>`}
+          </button>
         </div>
       </motion.div>
     </motion.div>
@@ -218,45 +249,15 @@ export function CheckInput({
   kind,
   input,
   pending,
-  compact = false,
   urlErrorId,
   onChange,
 }: {
-  kind: Exclude<CheckKind, "dialogue">;
+  kind: Exclude<CheckKind, "dialogue" | "case">;
   input: WidgetInput;
   pending: boolean;
-  compact?: boolean;
   urlErrorId?: string;
   onChange: (value: string) => void;
 }) {
-  if (kind === "chat") {
-    const value = input.text ?? "";
-    const chatFieldStyle = `${fieldStyle} wrap-anywhere whitespace-pre-wrap`;
-
-    return (
-      <div className="relative min-w-0 flex-1">
-        <div
-          aria-hidden="true"
-          className={`${chatFieldStyle} invisible overflow-hidden ${compact ? "max-h-24" : "max-h-[clamp(3rem,calc(100cqh-16rem),26rem)]"} ${pending && !compact ? "min-h-44" : ""}`}
-        >
-          {value}
-          {"\u200b"}
-        </div>
-        <textarea
-          rows={1}
-          aria-label="快速對話問題"
-          placeholder="輸入關鍵字"
-          maxLength={1000}
-          className={`${chatFieldStyle} absolute inset-0 h-full resize-none overflow-y-auto scrollbar-none`}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          disabled={pending}
-        />
-        {pending && !compact && <QuickChatLoading />}
-      </div>
-    );
-  }
-
   const isUrl = kind === "url";
   return (
     <input

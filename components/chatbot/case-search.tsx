@@ -32,9 +32,13 @@ const groups = [
 const hotQueries = ["芒果 賣貨便", "應援小物 假客服"];
 
 export function CaseSearch({
+  sessionKey,
+  scriptVersion,
   overlayContainer,
   onResultChange,
 }: {
+  sessionKey: string;
+  scriptVersion: string;
   overlayContainer: HTMLDivElement | null;
   onResultChange: (hasResult: boolean) => void;
 }) {
@@ -57,17 +61,10 @@ export function CaseSearch({
 
   function showPresetSearch(value: string) {
     setQuery(value);
-    setError("");
-    setFiltersOpen(false);
-    setResult({
-      query: value,
-      cases: hotGroups[value] ?? [],
-      invalid: false,
-    });
-    onResultChange(true);
+    void search(value, true);
   }
 
-  async function search(value: string) {
+  async function search(value: string, preset = false) {
     const next = value.trim();
     if (!next) {
       setError("請輸入或選擇關鍵字。");
@@ -80,7 +77,13 @@ export function CaseSearch({
       const response = await fetch("/api/case-search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: next }),
+        body: JSON.stringify({
+          query: next,
+          preset,
+          sessionKey,
+          submissionKey: crypto.randomUUID(),
+          scriptVersion,
+        }),
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "案例搜尋暫時無法完成。");
@@ -235,7 +238,7 @@ export function CaseSearch({
             className="min-h-0 flex-1 overflow-y-auto px-5 pb-4"
           >
             <Image
-              src="/pictures/covers/chat.png"
+              src="/pictures/covers/case.png"
               alt=""
               width={220}
               height={220}

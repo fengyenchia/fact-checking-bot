@@ -1,7 +1,7 @@
 import { NeonDbError } from "@neondatabase/serverless"
 import { NextResponse } from "next/server"
 import { getDatabase } from "@/lib/server/database"
-import { processSubmission, validateSubmission, type PriorChatTurn, type WidgetResponse } from "@/lib/server/verification"
+import { processSubmission, validateSubmission, type WidgetResponse } from "@/lib/server/verification"
 import { getWidgetRecordIds } from "@/lib/server/widget-record-ids"
 
 const maxBodySize = 16_000
@@ -113,25 +113,7 @@ export async function POST(request: Request) {
       return json({ error: "查證仍在處理中，請稍後重試。" }, 409)
     }
 
-    let priorTurns: PriorChatTurn[] = []
-    if (input.text) {
-      const previous = await sql`
-        SELECT left(request->>'text', 300) AS question, left(response->>'explanation', 400) AS answer
-        FROM widget_submissions
-        WHERE session_id = ${sessionId} AND script_version = ${scriptVersion}
-          AND submission_id <> ${submissionId}
-          AND response->'results'->'chat'->>'status' = 'completed'
-          AND request->>'text' IS NOT NULL
-        ORDER BY created_at DESC
-        LIMIT 2
-      `
-      priorTurns = previous.reverse().map((row) => ({
-        question: String(row.question),
-        answer: typeof row.answer === "string" ? row.answer : null,
-      }))
-    }
-
-    const output = await processSubmission(input, priorTurns)
+    const output = await processSubmission(input)
     const [saved] = await sql`
       UPDATE widget_submissions SET response = ${JSON.stringify(output)}::jsonb
       WHERE session_id = ${sessionId} AND submission_id = ${submissionId}

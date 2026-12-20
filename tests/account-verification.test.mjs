@@ -30,11 +30,10 @@ function harness({ records = [], database = true, databaseError = false } = {}) 
     "@/components/chatbot/types": widgetTypes,
     "@/data/scenarios/ticket": scenario,
     "@/lib/account-check-copy": accountCopy,
-    "@/lib/quick-chat-actions": {},
     "./database": { getDatabase: () => database ? sql : null },
     "./openai": { hasOpenAi: () => true, generateExplanation: unexpectedAi, generateStructuredOutput: unexpectedAi },
     "./case-selection": {}, "./dialogue-assessment": {}, "./official-hosts": {},
-    "./quick-chat": {}, "./reported-urls": {}, "./retrieval": { findCases: unexpectedAi }, "./url-analysis": {},
+    "./reported-urls": {}, "./retrieval": { findCases: unexpectedAi }, "./url-analysis": {},
   });
   return {
     queries,
@@ -55,7 +54,6 @@ test("normalizes the account ID and reads its existing count without incrementin
   assert.equal(response.results.account.accountDetails.lookupCount, 45);
   assert.ok(app.queries.every(({ query }) => /^SELECT\s/.test(query)));
   assert.equal(response.aiStatus, "local");
-  assert.equal(response.explanation, null);
   assert.equal(response.cases.length, 0);
 });
 
@@ -79,9 +77,8 @@ test("unknown accounts display zero, a fixed explanation and four actions", asyn
   const response = await harness().submit("someone_else");
   const html = htmlFor(response);
   assert.equal(response.results.account.verdict, "unknown");
-  for (const text of [">無法確定</h2>", "0 人", "該帳號暫無相關通報紀錄", "帳號查證", "對話截圖", "快速對話", "前往通報"]) assert.ok(html.includes(text));
+  for (const text of [">無法確定</h2>", "0 人", "該帳號暫無相關通報紀錄", "帳號查證", "對話截圖", "相關案例", "前往通報"]) assert.ok(html.includes(text));
   assert.ok(html.includes(widgetTypes.digiatReportUrl));
-  assert.equal(response.explanation, null);
 });
 
 test("changing the count only changes the displayed number", async () => {
@@ -119,7 +116,6 @@ test("neither result displays case cards or old generated explanations", async (
   for (const records of [[], [entry]]) {
     const response = await harness({ records }).submit(entry.id);
     response.cases = [{ title: "不該顯示的案例" }];
-    response.explanation = "不該顯示的 AI 文字";
     const html = htmlFor(response);
     assert.equal(html.includes("不該顯示"), false);
     assert.equal(html.includes("查看其他案例"), false);
